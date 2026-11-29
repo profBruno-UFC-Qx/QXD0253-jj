@@ -2,24 +2,47 @@
  * consuta controller
  */
 
-import { factories } from '@strapi/strapi';
+import { factories } from "@strapi/strapi";
+
+const SAFE_POPULATE = {
+  tipos_imposto: true,
+  usuario: {
+    fields: ["username", "email"],
+  },
+} as never;
+
+type ConsultaComUsuario = {
+  documentId: string;
+  usuario?: { documentId?: string; id?: number } | null;
+};
 
 export default factories.createCoreController(
-  'api::consuta.consuta',
+  "api::consuta.consuta",
   ({ strapi }) => ({
     async create(ctx) {
       const user = ctx.state.user;
       if (!user) {
-        return ctx.unauthorized('Faça login para salvar uma consulta.');
+        return ctx.unauthorized("Faça login para salvar uma consulta.");
       }
 
       const body = (ctx.request.body?.data ?? {}) as Record<string, unknown>;
+      const salarioBruto = Number(body.salarioBruto);
+
+      if (
+        body.salarioBruto === undefined ||
+        body.salarioBruto === null ||
+        Number.isNaN(salarioBruto) ||
+        salarioBruto < 0
+      ) {
+        return ctx.badRequest("Informe um salário bruto válido.");
+      }
+
       const data: Record<string, unknown> = {
-        salarioBruto: body.salarioBruto,
+        salarioBruto,
         resultado_consulta: body.resultado_consulta,
-        valorDependentes: body.valorDependentes,
-        outrasDeducoes: body.outrasDeducoes,
-        valorImposto: body.valorImposto,
+        valorDependentes: body.valorDependentes ?? 0,
+        outrasDeducoes: body.outrasDeducoes ?? 0,
+        valorImposto: body.valorImposto ?? 0,
         usuario: user.documentId,
       };
 
@@ -27,10 +50,10 @@ export default factories.createCoreController(
         data.tipos_imposto = body.tipos_imposto;
       }
 
-      const entry = await strapi.documents('api::consuta.consuta').create({
+      const entry = await strapi.documents("api::consuta.consuta").create({
         data: data as never,
-        status: 'published',
-        populate: ['tipos_imposto', 'usuario'],
+        status: "published",
+        populate: SAFE_POPULATE,
       });
 
       return { data: entry, meta: {} };
@@ -39,16 +62,16 @@ export default factories.createCoreController(
     async find(ctx) {
       const user = ctx.state.user;
       if (!user) {
-        return super.find(ctx);
+        return ctx.unauthorized("Faça login para consultar o histórico.");
       }
 
-      const entries = await strapi.documents('api::consuta.consuta').findMany({
+      const entries = await strapi.documents("api::consuta.consuta").findMany({
         filters: {
           usuario: { documentId: user.documentId },
         },
-        populate: ['tipos_imposto', 'usuario'],
-        sort: { createdAt: 'desc' },
-        status: 'published',
+        populate: SAFE_POPULATE,
+        sort: { createdAt: "desc" },
+        status: "published",
       });
 
       return {
@@ -64,29 +87,58 @@ export default factories.createCoreController(
       };
     },
 
-    async delete(ctx) {
+    async findOne(ctx) {
       const user = ctx.state.user;
       if (!user) {
-        return ctx.unauthorized('Faça login para apagar uma consulta.');
+        return ctx.unauthorized("Faça login para visualizar esta consulta.");
       }
 
       const documentId = ctx.params.id;
-      const existing = await strapi.documents('api::consuta.consuta').findOne({
+      const entry = await strapi.documents("api::consuta.consuta").findOne({
         documentId,
-        populate: ['usuario'],
-        status: 'published',
+        populate: SAFE_POPULATE,
+        status: "published",
+      });
+
+      if (!entry) {
+        return ctx.notFound("Consulta não encontrada.");
+      }
+
+      const dono = (entry as ConsultaComUsuario).usuario;
+      if (dono?.documentId !== user.documentId && dono?.id !== user.id) {
+        return ctx.forbidden(
+          "Você não tem permissão para acessar esta consulta.",
+        );
+      }
+
+      return { data: entry, meta: {} };
+    },
+
+    async delete(ctx) {
+      const user = ctx.state.user;
+      if (!user) {
+        return ctx.unauthorized("Faça login para apagar uma consulta.");
+      }
+
+      const documentId = ctx.params.id;
+      const existing = await strapi.documents("api::consuta.consuta").findOne({
+        documentId,
+        populate: SAFE_POPULATE,
+        status: "published",
       });
 
       if (!existing) {
-        return ctx.notFound('Consulta não encontrada.');
+        return ctx.notFound("Consulta não encontrada.");
       }
 
-      const dono = existing.usuario as { documentId?: string; id?: number } | null;
+      const dono = (existing as ConsultaComUsuario).usuario;
       if (dono?.documentId !== user.documentId && dono?.id !== user.id) {
-        return ctx.forbidden('Você não tem permissão para apagar esta consulta.');
+        return ctx.forbidden(
+          "Você não tem permissão para apagar esta consulta.",
+        );
       }
 
-      await strapi.documents('api::consuta.consuta').delete({ documentId });
+      await strapi.documents("api::consuta.consuta").delete({ documentId });
       ctx.status = 204;
     },
   }),
