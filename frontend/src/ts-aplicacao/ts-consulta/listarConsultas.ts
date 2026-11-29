@@ -6,6 +6,10 @@ import {
 } from '../dom';
 import * as consultaService from '../services/consultaService';
 import type { Consulta } from '../types';
+import {
+  buscarTodasFaixasImposto,
+  type FaixasPorImposto,
+} from './faixasImposto';
 import { formatarMoeda } from './formatacao';
 import { calcularInss } from './impostoINSS';
 import { calcularIrpf } from './impostoIPRF';
@@ -48,12 +52,15 @@ function arredondar(valor: number): number {
   return Math.round((valor + Number.EPSILON) * 100) / 100;
 }
 
-function extrairValoresImpostos(item: Consulta): {
+async function extrairValoresImpostos(
+  item: Consulta,
+  faixasImposto?: FaixasPorImposto,
+): Promise<{
   tipoSelecionado: string;
   valorInss: number;
   valorIrpf: number;
   faixas: FaixaPdf[];
-} {
+}> {
   const salarioBruto = Number(item.salarioBruto ?? 0);
   const salarioLiquido = Number(item.resultado_consulta ?? 0);
   const outrasDeducoes = Number(item.outrasDeducoes ?? 0);
@@ -69,8 +76,10 @@ function extrairValoresImpostos(item: Consulta): {
   const faixas: FaixaPdf[] = [];
 
   if (tipoNormalizado.includes('inss')) {
-    const resInss = calcularInss(salarioBruto);
-    if (resInss.faixaAplicada) faixas.push(resInss.faixaAplicada);
+    if (faixasImposto && faixasImposto.inss.length > 0) {
+      const resInss = await calcularInss(salarioBruto, faixasImposto.inss);
+      if (resInss.faixaAplicada) faixas.push(resInss.faixaAplicada);
+    }
     return {
       tipoSelecionado,
       valorInss: valorImposto,
@@ -83,12 +92,17 @@ function extrairValoresImpostos(item: Consulta): {
     const valorInss = arredondar(
       Math.max(0, salarioBruto - salarioLiquido - outrasDeducoes - valorImposto),
     );
-    const resIrpf = calcularIrpf({
-      salarioBruto,
-      valorInss,
-      numeroDependentes,
-    });
-    if (resIrpf.faixaAplicada) faixas.push(resIrpf.faixaAplicada);
+    if (faixasImposto && faixasImposto.irpf.length > 0) {
+      const resIrpf = await calcularIrpf(
+        {
+          salarioBruto,
+          valorInss,
+          numeroDependentes,
+        },
+        faixasImposto.irpf,
+      );
+      if (resIrpf.faixaAplicada) faixas.push(resIrpf.faixaAplicada);
+    }
     return {
       tipoSelecionado,
       valorInss,
@@ -115,7 +129,10 @@ function atualizarEstadoVazio(): void {
   }
 }
 
-export function createConsultaRow(item: Consulta): HTMLTableRowElement {
+export async function createConsultaRow(
+  item: Consulta,
+  faixasImposto?: FaixasPorImposto,
+): Promise<HTMLTableRowElement> {
   const tr = document.createElement('tr');
   tr.id = item.documentId;
 
@@ -123,7 +140,7 @@ export function createConsultaRow(item: Consulta): HTMLTableRowElement {
   const outrasDeducoes = Number(item.outrasDeducoes ?? 0);
   const salarioLiquido = Number(item.resultado_consulta ?? 0);
   const { tipoSelecionado, valorInss, valorIrpf, faixas } =
-    extrairValoresImpostos(item);
+    await extrairValoresImpostos(item, faixasImposto);
 
   const tdData = document.createElement('td');
   tdData.textContent = formatarData(item.createdAt);
@@ -205,13 +222,17 @@ export function createConsultaRow(item: Consulta): HTMLTableRowElement {
 export async function loadConsultas(): Promise<void> {
   if (!tbodyHistorico) return;
 
-  const result = await consultaService.getAll();
+  const [result, faixasImposto] = await Promise.all([
+    consultaService.getAll(),
+    buscarTodasFaixasImposto().catch(() => undefined),
+  ]);
+
   if (result.success) {
     const consultas = result.data.data;
     tbodyHistorico.replaceChildren();
 
     for (const item of consultas) {
-      const newRow = createConsultaRow(item);
+      const newRow = await createConsultaRow(item, faixasImposto);
       tbodyHistorico.appendChild(newRow);
     }
 

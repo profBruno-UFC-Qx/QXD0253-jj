@@ -520,6 +520,50 @@ export interface ApiConsutaConsuta extends Struct.CollectionTypeSchema {
   };
 }
 
+export interface ApiFaixaImpostoFaixaImposto
+  extends Struct.CollectionTypeSchema {
+  collectionName: 'faixa_impostos';
+  info: {
+    displayName: 'FaixaImposto';
+    pluralName: 'faixa-impostos';
+    singularName: 'faixa-imposto';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    aliquota: Schema.Attribute.Decimal & Schema.Attribute.Required;
+    anoVigencia: Schema.Attribute.Integer & Schema.Attribute.Required;
+    ativo: Schema.Attribute.Boolean &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<true>;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    dataFim: Schema.Attribute.Date;
+    dataInicio: Schema.Attribute.Date & Schema.Attribute.Required;
+    faixaFim: Schema.Attribute.Decimal;
+    faixaInicio: Schema.Attribute.Decimal & Schema.Attribute.Required;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::faixa-imposto.faixa-imposto'
+    > &
+      Schema.Attribute.Private;
+    parcelaDeduzir: Schema.Attribute.Decimal &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<0>;
+    publishedAt: Schema.Attribute.DateTime;
+    tipos_imposto: Schema.Attribute.Relation<
+      'manyToOne',
+      'api::tipos-imposto.tipos-imposto'
+    >;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
 export interface ApiTiposImpostoTiposImposto
   extends Struct.CollectionTypeSchema {
   collectionName: 'tipos_impostos';
@@ -537,6 +581,10 @@ export interface ApiTiposImpostoTiposImposto
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
     descricao: Schema.Attribute.String;
+    faixas_imposto: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::faixa-imposto.faixa-imposto'
+    >;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
       'oneToMany',
@@ -1086,6 +1134,7 @@ declare module '@strapi/strapi' {
       'admin::transfer-token-permission': AdminTransferTokenPermission;
       'admin::user': AdminUser;
       'api::consuta.consuta': ApiConsutaConsuta;
+      'api::faixa-imposto.faixa-imposto': ApiFaixaImpostoFaixaImposto;
       'api::tipos-imposto.tipos-imposto': ApiTiposImpostoTiposImposto;
       'plugin::content-releases.release': PluginContentReleasesRelease;
       'plugin::content-releases.release-action': PluginContentReleasesReleaseAction;

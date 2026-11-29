@@ -1,0 +1,53 @@
+{
+  "kind": "collectionType",
+  "collectionName": "faixa_impostos",
+  "info": {
+    "singularName": "faixa-imposto",
+    "pluralName": "faixa-impostos",
+    "displayName": "FaixaImposto"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "tipos_imposto": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::tipos-imposto.tipos-imposto",
+      "inversedBy": "faixas_imposto"
+    },
+    "anoVigencia": {
+      "type": "integer",
+      "required": true
+    },
+    "dataInicio": {
+      "type": "date",
+      "required": true
+    },
+    "dataFim": {
+      "type": "date"
+    },
+    "faixaInicio": {
+      "type": "decimal",
+      "required": true
+    },
+    "faixaFim": {
+      "type": "decimal"
+    },
+    "aliquota": {
+      "type": "decimal",
+      "required": true
+    },
+    "parcelaDeduzir": {
+      "type": "decimal",
+      "required": true,
+      "default": 0
+    },
+    "ativo": {
+      "type": "boolean",
+      "required": true,
+      "default": true
+    }
+  }
+}

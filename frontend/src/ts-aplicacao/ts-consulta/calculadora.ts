@@ -18,6 +18,7 @@ import {
   type FaixaTabela,
 } from './atributosConsultas';
 import { consulta } from './consulta';
+import { buscarTodasFaixasImposto } from './faixasImposto';
 import { setupExportarPdf, type DadosExtratoPdf } from './pdf';
 import {
   setupSalvarHistorico,
@@ -38,7 +39,7 @@ export function setupCalculadora(): void {
 
   atualizarAcoesUsuarioLogado(Boolean(localStorage.getItem('token')));
 
-  form.addEventListener('submit', (e) => {
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
     mostrarFeedback('');
 
@@ -58,91 +59,113 @@ export function setupCalculadora(): void {
       deducaoPensao + deducaoSaude + outrasDeducoes,
     );
 
-    let valorInss = 0;
-    let valorIrpf = 0;
-    let valorImposto = 0;
-    const faixas: FaixaTabela[] = [];
+    const submitButton = form.querySelector<HTMLButtonElement>(
+      'button[type="submit"]',
+    );
+    if (submitButton) submitButton.disabled = true;
 
-    if (tipoNormalizado.includes('inss')) {
-      const resInss = consulta({
-        tipoConsulta: tipoSelecionado,
-        salarioBruto,
-      }) as ResultadoInss;
+    try {
+      const faixasImposto = await buscarTodasFaixasImposto();
 
-      valorInss = resInss.total;
-      valorImposto = resInss.total;
-      if (resInss.faixaAplicada) {
-        faixas.push(resInss.faixaAplicada);
+      let valorInss = 0;
+      let valorIrpf = 0;
+      let valorImposto = 0;
+      const faixas: FaixaTabela[] = [];
+
+      if (tipoNormalizado.includes('inss')) {
+        const resInss = (await consulta({
+          tipoConsulta: tipoSelecionado,
+          salarioBruto,
+          faixas: faixasImposto,
+        })) as ResultadoInss;
+
+        valorInss = resInss.total;
+        valorImposto = resInss.total;
+        if (resInss.faixaAplicada) {
+          faixas.push(resInss.faixaAplicada);
+        }
+      } else if (
+        tipoNormalizado.includes('irpf') ||
+        tipoNormalizado.includes('renda')
+      ) {
+        const resInss = (await consulta({
+          tipoConsulta: 'INSS',
+          salarioBruto,
+          faixas: faixasImposto,
+        })) as ResultadoInss;
+
+        const resIrpf = (await consulta({
+          tipoConsulta: tipoSelecionado,
+          salarioBruto,
+          valorInss: resInss.total,
+          numeroDependentes,
+          deducaoPensao,
+          faixas: faixasImposto,
+        })) as ResultadoIrpf;
+
+        valorInss = resInss.total;
+        valorIrpf = resIrpf.total;
+        valorImposto = resIrpf.total;
+        if (resIrpf.faixaAplicada) {
+          faixas.push(resIrpf.faixaAplicada);
+        }
+      } else {
+        const resInss = (await consulta({
+          tipoConsulta: 'INSS',
+          salarioBruto,
+          faixas: faixasImposto,
+        })) as ResultadoInss;
+
+        const resIrpf = (await consulta({
+          tipoConsulta: 'IRPF',
+          salarioBruto,
+          valorInss: resInss.total,
+          numeroDependentes,
+          deducaoPensao,
+          faixas: faixasImposto,
+        })) as ResultadoIrpf;
+
+        valorInss = resInss.total;
+        valorIrpf = resIrpf.total;
+        valorImposto = arredondar(valorInss + valorIrpf);
+        if (resInss.faixaAplicada) faixas.push(resInss.faixaAplicada);
+        if (resIrpf.faixaAplicada) faixas.push(resIrpf.faixaAplicada);
       }
-    } else if (
-      tipoNormalizado.includes('irpf') ||
-      tipoNormalizado.includes('renda')
-    ) {
-      const resInss = consulta({
-        tipoConsulta: 'INSS',
-        salarioBruto,
-      }) as ResultadoInss;
 
-      const resIrpf = consulta({
-        tipoConsulta: tipoSelecionado,
+      const salarioLiquido = arredondar(
+        Math.max(0, salarioBruto - valorInss - valorIrpf - outrosDescontos),
+      );
+
+      ultimoCalculo = {
+        tipoSelecionado,
+        tipoImpostoId,
         salarioBruto,
-        valorInss: resInss.total,
         numeroDependentes,
-        deducaoPensao,
-      }) as ResultadoIrpf;
+        valorInss,
+        valorIrpf,
+        valorImposto,
+        outrosDescontos,
+        salarioLiquido,
+        faixas,
+      };
 
-      valorInss = resInss.total;
-      valorIrpf = resIrpf.total;
-      valorImposto = resIrpf.total;
-      if (resIrpf.faixaAplicada) {
-        faixas.push(resIrpf.faixaAplicada);
-      }
-    } else {
-      const resInss = consulta({
-        tipoConsulta: 'INSS',
+      atualizarResumo(
         salarioBruto,
-      }) as ResultadoInss;
-
-      const resIrpf = consulta({
-        tipoConsulta: 'IRPF',
-        salarioBruto,
-        valorInss: resInss.total,
-        numeroDependentes,
-        deducaoPensao,
-      }) as ResultadoIrpf;
-
-      valorInss = resInss.total;
-      valorIrpf = resIrpf.total;
-      valorImposto = arredondar(valorInss + valorIrpf);
-      if (resInss.faixaAplicada) faixas.push(resInss.faixaAplicada);
-      if (resIrpf.faixaAplicada) faixas.push(resIrpf.faixaAplicada);
+        valorInss,
+        valorIrpf,
+        outrosDescontos,
+        salarioLiquido,
+      );
+      renderizarTabelaFaixas(faixas);
+    } catch (error) {
+      const mensagem =
+        error instanceof Error
+          ? error.message
+          : 'Erro ao calcular imposto com a tabela FaixaImposto.';
+      mostrarFeedback(mensagem, 'erro');
+    } finally {
+      if (submitButton) submitButton.disabled = false;
     }
-
-    const salarioLiquido = arredondar(
-      Math.max(0, salarioBruto - valorInss - valorIrpf - outrosDescontos),
-    );
-
-    ultimoCalculo = {
-      tipoSelecionado,
-      tipoImpostoId,
-      salarioBruto,
-      numeroDependentes,
-      valorInss,
-      valorIrpf,
-      valorImposto,
-      outrosDescontos,
-      salarioLiquido,
-      faixas,
-    };
-
-    atualizarResumo(
-      salarioBruto,
-      valorInss,
-      valorIrpf,
-      outrosDescontos,
-      salarioLiquido,
-    );
-    renderizarTabelaFaixas(faixas);
   });
 
   form.addEventListener('reset', () => {

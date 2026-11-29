@@ -1,9 +1,9 @@
-export interface FaixaIrpf {
-  inicio: number;
-  fim: number | null;
-  aliquota: number;
-  parcelaDeduzir: number;
-}
+import {
+  buscarFaixasImposto,
+  type FaixaTabelaImposto,
+} from './faixasImposto';
+
+export type FaixaIrpf = FaixaTabelaImposto;
 
 export interface FaixaIrpfAplicada {
   imposto: 'IRPF';
@@ -31,25 +31,23 @@ export interface ResultadoIrpf {
 export const DEDUCAO_POR_DEPENDENTE = 189.59;
 export const DESCONTO_SIMPLIFICADO_IRPF = 607.2;
 
-// Tabela Progressiva Mensal IRPF 2026 (Lei 15.270/2025)
-export const FAIXAS_IRPF: FaixaIrpf[] = [
-  { inicio: 0, fim: 2428.8, aliquota: 0, parcelaDeduzir: 0 },
-  { inicio: 2428.81, fim: 2826.65, aliquota: 0.075, parcelaDeduzir: 182.16 },
-  { inicio: 2826.66, fim: 3751.05, aliquota: 0.15, parcelaDeduzir: 394.16 },
-  { inicio: 3751.06, fim: 4664.68, aliquota: 0.225, parcelaDeduzir: 675.49 },
-  { inicio: 4664.69, fim: null, aliquota: 0.275, parcelaDeduzir: 908.73 },
-];
-
 const positivo = (v?: number) => (Number.isFinite(v) && v! > 0 ? v! : 0);
 const arredondar = (v: number) => Math.round((v + Number.EPSILON) * 100) / 100;
 
-export function calcularIrpf(
+export async function calcularIrpf(
   dados: DadosCalculoIrpf,
-  faixas: FaixaIrpf[] = FAIXAS_IRPF,
-): ResultadoIrpf {
+  faixas?: FaixaIrpf[],
+): Promise<ResultadoIrpf> {
   const salario = positivo(dados.salarioBruto);
   if (salario === 0) {
     return { salarioBruto: 0, baseCalculo: 0, total: 0, faixaAplicada: null };
+  }
+
+  const faixasAtivas = faixas ?? (await buscarFaixasImposto('irpf'));
+  if (faixasAtivas.length === 0) {
+    throw new Error(
+      'Nenhuma faixa ativa de IRPF cadastrada na tabela FaixaImposto.',
+    );
   }
 
   const deducaoLegal =
@@ -61,8 +59,8 @@ export function calcularIrpf(
     Math.max(0, salario - Math.max(deducaoLegal, DESCONTO_SIMPLIFICADO_IRPF)),
   );
   const faixa =
-    faixas.find((f) => f.fim === null || baseCalculo <= f.fim) ??
-    faixas[faixas.length - 1];
+    faixasAtivas.find((f) => f.fim === null || baseCalculo <= f.fim) ??
+    faixasAtivas[faixasAtivas.length - 1];
 
   const irrfTabela = arredondar(
     Math.max(0, baseCalculo * faixa.aliquota - faixa.parcelaDeduzir),

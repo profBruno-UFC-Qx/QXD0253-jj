@@ -1,9 +1,9 @@
-export interface FaixaInss {
-  inicio: number;
-  fim: number;
-  aliquota: number;
-  parcelaDeduzir: number;
-}
+import {
+  buscarFaixasImposto,
+  type FaixaTabelaImposto,
+} from './faixasImposto';
+
+export type FaixaInss = FaixaTabelaImposto;
 
 export interface FaixaInssAplicada {
   imposto: 'INSS';
@@ -20,20 +20,10 @@ export interface ResultadoInss {
   faixaAplicada: FaixaInssAplicada | null;
 }
 
-export const TETO_INSS_2026 = 8475.55;
-
-// Tabela Progressiva Mensal INSS 2026 (CLT)
-export const FAIXAS_INSS: FaixaInss[] = [
-  { inicio: 0, fim: 1621.0, aliquota: 0.075, parcelaDeduzir: 0 },
-  { inicio: 1621.01, fim: 2902.84, aliquota: 0.09, parcelaDeduzir: 24.32 },
-  { inicio: 2902.85, fim: 4354.27, aliquota: 0.12, parcelaDeduzir: 111.4 },
-  { inicio: 4354.28, fim: 8475.55, aliquota: 0.14, parcelaDeduzir: 198.49 },
-];
-
-export function calcularInss(
+export async function calcularInss(
   salarioBruto: number,
-  faixas: FaixaInss[] = FAIXAS_INSS,
-): ResultadoInss {
+  faixas?: FaixaInss[],
+): Promise<ResultadoInss> {
   const salario =
     Number.isFinite(salarioBruto) && salarioBruto > 0 ? salarioBruto : 0;
 
@@ -41,8 +31,18 @@ export function calcularInss(
     return { salarioBruto: 0, total: 0, faixaAplicada: null };
   }
 
-  const base = Math.min(salario, TETO_INSS_2026);
-  const faixa = faixas.find((f) => base <= f.fim) ?? faixas[faixas.length - 1];
+  const faixasAtivas = faixas ?? (await buscarFaixasImposto('inss'));
+  if (faixasAtivas.length === 0) {
+    throw new Error(
+      'Nenhuma faixa ativa de INSS cadastrada na tabela FaixaImposto.',
+    );
+  }
+
+  const ultimaFaixa = faixasAtivas[faixasAtivas.length - 1];
+  const base =
+    ultimaFaixa.fim !== null ? Math.min(salario, ultimaFaixa.fim) : salario;
+  const faixa =
+    faixasAtivas.find((f) => f.fim === null || base <= f.fim) ?? ultimaFaixa;
   const bruto = Math.max(0, base * faixa.aliquota - faixa.parcelaDeduzir);
   const total = Math.round((bruto + Number.EPSILON) * 100) / 100;
 

@@ -19,6 +19,12 @@
       "relation": "oneToMany",
       "target": "api::consuta.consuta",
       "mappedBy": "tipos_imposto"
+    },
+    "faixas_imposto": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::faixa-imposto.faixa-imposto",
+      "mappedBy": "tipos_imposto"
     }
   }
 }

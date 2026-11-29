@@ -76,3 +76,29 @@ export type ConsultaInput = {
   tipos_imposto: string;
   usuario?: number | string;
 };
+
+export type FaixaImposto = {
+  id: number;
+  documentId: string;
+  anoVigencia: number;
+  dataInicio: string;
+  dataFim: string | null;
+  faixaInicio: number;
+  faixaFim: number | null;
+  aliquota: number;
+  parcelaDeduzir: number;
+  ativo: boolean;
+  tipos_imposto: TipoImposto | null;
+};
+
+export type FaixaImpostoInput = {
+  anoVigencia: number;
+  dataInicio: string;
+  dataFim?: string | null;
+  faixaInicio: number;
+  faixaFim?: number | null;
+  aliquota: number;
+  parcelaDeduzir: number;
+  ativo: boolean;
+  tipos_imposto: string;
+};
