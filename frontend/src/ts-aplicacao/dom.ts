@@ -1,0 +1,9 @@
+export const formCadastro = document.getElementById('form-cadastro',) as HTMLFormElement;
+export const nomeInput = document.getElementById('cadastro-nome',) as HTMLInputElement;
+export const emailInput = document.getElementById('cadastro-email',) as HTMLInputElement;
+export const senhaInput = document.getElementById('cadastro-senha',) as HTMLInputElement;
+export const formLogin = document.getElementById('form-login',) as HTMLFormElement;
+export const loginUsuarioInput = document.getElementById('login-usuario',) as HTMLInputElement;
+export const loginSenhaInput = document.getElementById('login-senha',) as HTMLInputElement;
+export const btnEntrar = document.getElementById('btn-entrar',) as HTMLButtonElement;
+export const feedbackAlert = document.getElementById('feedback',) as HTMLParagraphElement | null;

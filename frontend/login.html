@@ -33,9 +33,11 @@
           <p>Acesse sua conta no Tributo Fácil.</p>
         </div>
 
+        <p class="alert hidden" id="feedback" role="alert"></p>
+
         <form id="form-login" class="auth-form">
           <div class="form-group">
-            <label for="login-usuario">Nome de Usuário ou e-mail</label>
+            <label for="login-usuario">e-mail</label>
             <input
               type="text"
               id="login-usuario"
@@ -89,6 +91,6 @@
       <p>Tributo Fácil — Calculadora de INSS, IRPF e Salário Líquido</p>
     </footer>
 
-    <script type="module" src="/src/pages/login.ts"></script>
+    <script type="module" src="/src/ts-aplicacao/ts-login/verificarLogin.ts"></script>
   </body>
 </html>
