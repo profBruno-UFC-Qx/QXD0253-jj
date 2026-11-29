@@ -3,10 +3,8 @@ import '../styles/components/tabela.css';
 import '../styles/pages/home.css';
 import { renderNavbar } from '../components/navbar';
 import { request } from '../ts-aplicacao/api';
-import {
-  atualizarAcoesUsuarioLogado,
-  setupCalculadora,
-} from '../ts-aplicacao/ts-consulta/calculadora';
+import { atualizarAcoesUsuarioLogado } from '../ts-aplicacao/ts-consulta/atributosConsultas';
+import { setupCalculadora } from '../ts-aplicacao/ts-consulta/calculadora';
 import { loadTiposImposto } from '../ts-aplicacao/ts-consulta/tipoImposto';
 import type { StrapiLogin } from '../ts-aplicacao/types';
 
