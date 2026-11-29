@@ -95,3 +95,6 @@
 .btn-link:hover {
   text-decoration: underline;
 }
+#btn-red{
+  background-color: rgb(253, 5, 5);
+}

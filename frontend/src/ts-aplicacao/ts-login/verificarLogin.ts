@@ -39,6 +39,7 @@ formLogin.addEventListener('submit', async (e) => {
 
   if (resposta.success && resposta.status === 200) {
     localStorage.setItem('token', resposta.data.jwt);
+    localStorage.setItem('user', JSON.stringify(resposta.data.user));
     window.location.replace('/index.html');
   } else if (!resposta.success) {
     mostrarErro(`Erro ao entrar: e-mail ou senha incorreta`);

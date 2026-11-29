@@ -1,7 +1,32 @@
 .barra-superior {
   display: flex;
-  justify-content: flex-end;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-1);
   margin-bottom: var(--space-3);
+}
+
+.status-usuario {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.status-usuario.logado {
+  color: var(--color-primary);
+}
+
+.intro {
+  margin-bottom: var(--space-5);
+}
+
+.intro h1 {
+  font-size: 26px;
+  color: var(--color-primary);
+}
+
+.intro p {
+  color: var(--color-text-muted);
 }
 
 .seletor-calculo {

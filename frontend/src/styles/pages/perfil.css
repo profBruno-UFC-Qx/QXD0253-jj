@@ -1,3 +1,15 @@
+.perfil-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.perfil-topo .intro {
+  margin-bottom: 0;
+}
+
 .intro {
   margin-bottom: var(--space-5);
 }
@@ -30,4 +42,24 @@
 
 .info-item dd {
   font-weight: 600;
+}
+
+.alert {
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  font-size: 14px;
+}
+
+.alert.error {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+.alert.success {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.hidden {
+  display: none;
 }

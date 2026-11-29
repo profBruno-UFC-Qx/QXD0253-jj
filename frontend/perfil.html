@@ -8,10 +8,16 @@
   <body>
     <header id="navbar"></header>
     <main class="container">
-      <section class="intro">
-        <h1>Meu Perfil</h1>
-        <p>Visualize e gerencie suas informações de usuário.</p>
-      </section>
+      <div class="perfil-topo">
+        <section class="intro">
+          <h1>Meu Perfil</h1>
+          <p>Visualize e gerencie suas informações de usuário.</p>
+        </section>
+
+        <button type="button" id="btn-red" class="btn-secondary">
+          Sair
+        </button>
+      </div>
 
       <section
         id="dados-conta"
@@ -50,6 +56,8 @@
         aria-labelledby="titulo-alterar-senha"
       >
         <h2 id="titulo-alterar-senha">Alterar Senha</h2>
+
+        <p class="alert hidden" id="feedback-perfil" role="alert"></p>
 
         <form id="form-alterar-senha">
           <div class="form-grid">

@@ -6,18 +6,19 @@ export function renderNavbar(containerId = "navbar"): void {
   if (!container) return;
 
   const usuario = getUsuarioAtual();
+  const token = localStorage.getItem("token");
 
   const links: Array<{ href: string; label: string }> = [
     { href: "/index.html", label: "Calculadora" },
   ];
 
-  if (usuario) {
+  if (usuario || token) {
     links.push(
       { href: "/historico.html", label: "Histórico" },
       { href: "/perfil.html", label: "Perfil" },
     );
 
-    if (usuario.tipo_usuario === "administrador") {
+    if (usuario?.tipo_usuario === "administrador") {
       links.push({ href: "/admin.html", label: "Admin" });
     }
   } else {
@@ -31,18 +32,27 @@ export function renderNavbar(containerId = "navbar"): void {
   inner.className = "app-header-inner";
 
   const brand = document.createElement("a");
-  brand.className = "app-header__brand";
+  brand.className = "brand";
   brand.href = "/index.html";
   brand.textContent = "Tributo Fácil";
 
   const ul = document.createElement("ul");
-  ul.className = "app-header__links";
+  ul.className = "nav-links";
+
+  const currentPath = window.location.pathname;
 
   for (const link of links) {
     const li = document.createElement("li");
     const a = document.createElement("a");
     a.href = link.href;
     a.textContent = link.label;
+    if (
+      currentPath === link.href ||
+      (currentPath === "/" && link.href === "/index.html")
+    ) {
+      a.className = "active";
+      a.setAttribute("aria-current", "page");
+    }
     li.appendChild(a);
     ul.appendChild(li);
   }
