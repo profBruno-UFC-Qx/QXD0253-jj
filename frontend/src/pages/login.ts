@@ -1,5 +1,2 @@
-import '../styles/global.css';
-import '../styles/pages/login.css';
-import { renderNavbar } from '../components/navbar';
-
-renderNavbar();
+// Estilos da página de login aplicados diretamente em frontend/login.html
+export {};
