@@ -7,10 +7,79 @@
   </head>
   <body>
     <header id="navbar"></header>
+
     <main class="container">
-      <h1>Histórico de Simulações</h1>
-      <section id="historico-container"></section>
+      <div class="historico-topo">
+        <section class="intro">
+          <h1>Histórico de Simulações</h1>
+          <p>
+            Consulte, exporte em PDF ou apague os cálculos salvos na sua conta.
+          </p>
+        </section>
+
+        <a href="/index.html" id="btn-nova-simulacao" class="btn-primary">
+          Nova Simulação
+        </a>
+      </div>
+
+      <section id="historico" aria-labelledby="titulo-historico">
+        <h2 id="titulo-historico">Cálculos Salvos</h2>
+
+        <p id="historico-vazio" class="mensagem-vazia">
+          Sem simulações salvas.
+        </p>
+
+        <div class="tabela-wrapper">
+          <table class="tabela-historico">
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Salário Bruto</th>
+                <th>INSS</th>
+                <th>IRPF</th>
+                <th>Outros Descontos</th>
+                <th>Salário Líquido</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-historico">
+              <tr>
+                <td>28/11/2026</td>
+                <td>R$ 4.000,00</td>
+                <td>R$ 378,82</td>
+                <td>R$ 157,74</td>
+                <td>R$ 0,00</td>
+                <td>R$ 3.463,44</td>
+                <td class="celula-acoes">
+                  <button
+                    type="button"
+                    class="btn-secondary btn-pdf"
+                    title="Exportar em PDF"
+                  >
+                    PDF
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-excluir"
+                    aria-label="Apagar simulação do histórico"
+                    title="Apagar do histórico"
+                  >
+                    <img
+                      src="/icons/lixeira.svg"
+                      alt=""
+                      width="18"
+                      height="18"
+                      class="icone-acao"
+                    />
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
     </main>
+
     <script type="module" src="/src/pages/historico.ts"></script>
   </body>
 </html>
