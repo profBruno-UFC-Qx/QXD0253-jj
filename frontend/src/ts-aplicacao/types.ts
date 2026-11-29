@@ -46,26 +46,32 @@ export type Pagination = {
   total: number;
 };
 
-export type TipoConsulta = {
-  documentId: string;
-  description: string;
-};
-
-// O que o Strapi DEVOLVE: a categoria vem como objeto.
-export type Task = {
-  documentId: string;
+export type TipoImposto = {
   id: number;
-  description: string;
-  done: boolean,
-  category: TipoConsulta
-  deadline: string | null;
+  documentId: string;
+  descricao: string;
 };
 
-// O que ENVIAMOS ao Strapi para criar ou editar uma tarefa: sem id/documentId
-// (quem gera é o servidor) e com a categoria apenas pelo seu documentId.
-export type TaskInput = {
-  description: string;
-  done: boolean;
-  deadline: string | null;
-  category: string;
+// O que o Strapi DEVOLVE: tipos_imposto e usuario vêm como objetos (quando populados).
+export type Consulta = {
+  documentId: string;
+  salarioBruto: number;
+  resultado_consulta: number;
+  valorDependetes: number;
+  pensaoAilmenticia: number;
+  planoSaude: number;
+  tipos_imposto: TipoImposto | null;
+  usuario?: StrapiLogin['user'] | null;
+};
+
+// O que ENVIAMOS ao Strapi para criar ou editar uma consulta:
+// sem id/documentId e com relações pelo documentId/id.
+export type ConsultaInput = {
+  salarioBruto: number;
+  resultado_consulta: number;
+  valorDependetes: number;
+  pensaoAilmenticia: number;
+  planoSaude: number;
+  tipos_imposto: string;
+  usuario?: number | string;
 };

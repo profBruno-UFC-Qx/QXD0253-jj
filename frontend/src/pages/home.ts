@@ -3,6 +3,7 @@ import '../styles/components/tabela.css';
 import '../styles/pages/home.css';
 import { renderNavbar } from '../components/navbar';
 import { request } from '../ts-aplicacao/api';
+import { loadTiposImposto } from '../ts-aplicacao/ts-consulta/tipoImposto';
 import type { StrapiLogin } from '../ts-aplicacao/types';
 
 type UsuarioLogado = StrapiLogin['user'];
@@ -52,3 +53,4 @@ async function atualizarUsuarioHeader(): Promise<void> {
 
 renderNavbar();
 void atualizarUsuarioHeader();
+void loadTiposImposto();

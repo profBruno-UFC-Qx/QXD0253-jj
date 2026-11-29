@@ -17,3 +17,4 @@ export const confirmarSenhaInput = document.getElementById('confirmar-senha',) a
 export const btnAlterarSenha = document.getElementById('btn-alterar-senha',) as HTMLButtonElement | null;
 export const btnSair = document.getElementById('btn-sair',) as HTMLButtonElement | null;
 export const feedbackPerfil = document.getElementById('feedback-perfil',) as HTMLParagraphElement | null;
+export const tipoCalculoSelect = document.getElementById('tipo-calculo',) as HTMLSelectElement | null;
