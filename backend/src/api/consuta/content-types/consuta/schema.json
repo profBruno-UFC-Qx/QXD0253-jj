@@ -28,13 +28,13 @@
       "target": "api::tipos-imposto.tipos-imposto",
       "inversedBy": "consultas"
     },
-    "valorDependetes": {
+    "valorDependentes": {
       "type": "integer"
     },
-    "pensaoAilmenticia": {
+    "outrasDeducoes": {
       "type": "decimal"
     },
-    "planoSaude": {
+    "valorImposto": {
       "type": "decimal"
     }
   }
