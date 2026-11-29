@@ -110,8 +110,27 @@
   color: var(--color-primary);
 }
 
+.aviso-visitante[hidden],
+.extrato-acoes[hidden] {
+  display: none;
+}
+
 .extrato-acoes {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
+}
+
+.feedback-extrato {
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 20px;
+}
+
+.feedback-extrato.sucesso {
+  color: #15803d;
+}
+
+.feedback-extrato.erro {
+  color: #b91c1c;
 }

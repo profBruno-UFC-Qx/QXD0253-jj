@@ -3,7 +3,10 @@ import '../styles/components/tabela.css';
 import '../styles/pages/home.css';
 import { renderNavbar } from '../components/navbar';
 import { request } from '../ts-aplicacao/api';
-import { setupCalculadora } from '../ts-aplicacao/ts-consulta/calculadora';
+import {
+  atualizarAcoesUsuarioLogado,
+  setupCalculadora,
+} from '../ts-aplicacao/ts-consulta/calculadora';
 import { loadTiposImposto } from '../ts-aplicacao/ts-consulta/tipoImposto';
 import type { StrapiLogin } from '../ts-aplicacao/types';
 
@@ -17,8 +20,11 @@ async function atualizarUsuarioHeader(): Promise<void> {
   if (!token) {
     statusUsuario.textContent = 'Usuário: Visitante (não logado)';
     statusUsuario.classList.remove('logado');
+    atualizarAcoesUsuarioLogado(false);
     return;
   }
+
+  atualizarAcoesUsuarioLogado(true);
 
   const userSalvo = localStorage.getItem('user');
   if (userSalvo) {
@@ -44,11 +50,13 @@ async function atualizarUsuarioHeader(): Promise<void> {
     localStorage.setItem('user', JSON.stringify(resposta.data));
     statusUsuario.textContent = `Usuário: ${resposta.data.username}`;
     statusUsuario.classList.add('logado');
+    atualizarAcoesUsuarioLogado(true);
   } else if (!resposta.success && resposta.error.status === 401) {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     statusUsuario.textContent = 'Usuário: Visitante (não logado)';
     statusUsuario.classList.remove('logado');
+    atualizarAcoesUsuarioLogado(false);
   }
 }
 

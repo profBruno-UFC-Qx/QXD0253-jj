@@ -57,9 +57,9 @@ export type Consulta = {
   documentId: string;
   salarioBruto: number;
   resultado_consulta: number;
-  valorDependetes: number;
-  pensaoAilmenticia: number;
-  planoSaude: number;
+  valorDependentes: number;
+  outrasDeducoes: number;
+  valorImposto: number;
   tipos_imposto: TipoImposto | null;
   usuario?: StrapiLogin['user'] | null;
 };
@@ -69,9 +69,9 @@ export type Consulta = {
 export type ConsultaInput = {
   salarioBruto: number;
   resultado_consulta: number;
-  valorDependetes: number;
-  pensaoAilmenticia: number;
-  planoSaude: number;
+  valorDependentes: number;
+  outrasDeducoes: number;
+  valorImposto: number;
   tipos_imposto: string;
   usuario?: number | string;
 };
