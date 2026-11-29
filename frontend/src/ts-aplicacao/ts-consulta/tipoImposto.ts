@@ -1,6 +1,11 @@
 import { tipoCalculoSelect } from '../dom';
 import * as tipoImpostoService from '../services/tipoImpostoService';
 
+const TIPOS_FALLBACK = [
+  { descricao: 'INSS', documentId: 'inss' },
+  { descricao: 'IRPF', documentId: 'irpf' },
+];
+
 function createTipoImpostoOption(
   descricao: string,
   id: string,
@@ -15,17 +20,21 @@ export async function loadTiposImposto(): Promise<void> {
   if (!tipoCalculoSelect) return;
 
   const result = await tipoImpostoService.getAll();
-  if (result.success) {
-    const tiposImposto = result.data.data;
-    tipoCalculoSelect.replaceChildren();
+  const tiposImposto =
+    result.success && result.data.data.length > 0
+      ? result.data.data
+      : TIPOS_FALLBACK;
 
-    for (const tipo of tiposImposto) {
-      const option = createTipoImpostoOption(tipo.descricao, tipo.documentId);
-      tipoCalculoSelect.appendChild(option);
-    }
-  } else {
+  if (!result.success) {
     console.error(
-      `Erro ao carregar tipos de imposto: ${result.error.message}`,
+      `Erro ao carregar tipos de imposto do Strapi (usando fallback local): ${result.error.message}`,
     );
+  }
+
+  tipoCalculoSelect.replaceChildren();
+
+  for (const tipo of tiposImposto) {
+    const option = createTipoImpostoOption(tipo.descricao, tipo.documentId);
+    tipoCalculoSelect.appendChild(option);
   }
 }
