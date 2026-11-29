@@ -500,8 +500,11 @@ export interface ApiConsutaConsuta extends Struct.CollectionTypeSchema {
       'api::consuta.consuta'
     > &
       Schema.Attribute.Private;
+    pensaoAilmenticia: Schema.Attribute.Decimal;
+    planoSaude: Schema.Attribute.Decimal;
     publishedAt: Schema.Attribute.DateTime;
     resultado_consulta: Schema.Attribute.Decimal;
+    salarioBruto: Schema.Attribute.Decimal;
     tipos_imposto: Schema.Attribute.Relation<
       'manyToOne',
       'api::tipos-imposto.tipos-imposto'
@@ -513,7 +516,7 @@ export interface ApiConsutaConsuta extends Struct.CollectionTypeSchema {
       'manyToOne',
       'plugin::users-permissions.user'
     >;
-    valor_consulta: Schema.Attribute.Decimal;
+    valorDependetes: Schema.Attribute.Integer;
   };
 }
 

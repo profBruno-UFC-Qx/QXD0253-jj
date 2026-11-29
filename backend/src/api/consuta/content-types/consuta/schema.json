@@ -11,7 +11,7 @@
   },
   "pluginOptions": {},
   "attributes": {
-    "valor_consulta": {
+    "salarioBruto": {
       "type": "decimal"
     },
     "resultado_consulta": {
@@ -27,6 +27,15 @@
       "relation": "manyToOne",
       "target": "api::tipos-imposto.tipos-imposto",
       "inversedBy": "consultas"
+    },
+    "valorDependetes": {
+      "type": "integer"
+    },
+    "pensaoAilmenticia": {
+      "type": "decimal"
+    },
+    "planoSaude": {
+      "type": "decimal"
     }
   }
 }
