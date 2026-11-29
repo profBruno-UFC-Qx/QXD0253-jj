@@ -509,37 +509,11 @@ export interface ApiConsutaConsuta extends Struct.CollectionTypeSchema {
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
-    usuario: Schema.Attribute.Relation<'manyToOne', 'api::usuario.usuario'>;
+    usuario: Schema.Attribute.Relation<
+      'manyToOne',
+      'plugin::users-permissions.user'
+    >;
     valor_consulta: Schema.Attribute.Decimal;
-  };
-}
-
-export interface ApiTipoUserTipoUser extends Struct.CollectionTypeSchema {
-  collectionName: 'tipo_users';
-  info: {
-    displayName: 'tipoUser';
-    pluralName: 'tipo-users';
-    singularName: 'tipo-user';
-  };
-  options: {
-    draftAndPublish: true;
-  };
-  attributes: {
-    createdAt: Schema.Attribute.DateTime;
-    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
-      Schema.Attribute.Private;
-    locale: Schema.Attribute.String & Schema.Attribute.Private;
-    localizations: Schema.Attribute.Relation<
-      'oneToMany',
-      'api::tipo-user.tipo-user'
-    > &
-      Schema.Attribute.Private;
-    publishedAt: Schema.Attribute.DateTime;
-    tipoUser: Schema.Attribute.String;
-    updatedAt: Schema.Attribute.DateTime;
-    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
-      Schema.Attribute.Private;
-    usuarios: Schema.Attribute.Relation<'oneToMany', 'api::usuario.usuario'>;
   };
 }
 
@@ -567,40 +541,6 @@ export interface ApiTiposImpostoTiposImposto
     > &
       Schema.Attribute.Private;
     publishedAt: Schema.Attribute.DateTime;
-    updatedAt: Schema.Attribute.DateTime;
-    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
-      Schema.Attribute.Private;
-  };
-}
-
-export interface ApiUsuarioUsuario extends Struct.CollectionTypeSchema {
-  collectionName: 'usuarios';
-  info: {
-    displayName: 'Usuario';
-    pluralName: 'usuarios';
-    singularName: 'usuario';
-  };
-  options: {
-    draftAndPublish: true;
-  };
-  attributes: {
-    consutas: Schema.Attribute.Relation<'oneToMany', 'api::consuta.consuta'>;
-    createdAt: Schema.Attribute.DateTime;
-    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
-      Schema.Attribute.Private;
-    locale: Schema.Attribute.String & Schema.Attribute.Private;
-    localizations: Schema.Attribute.Relation<
-      'oneToMany',
-      'api::usuario.usuario'
-    > &
-      Schema.Attribute.Private;
-    login: Schema.Attribute.Text;
-    publishedAt: Schema.Attribute.DateTime;
-    senha: Schema.Attribute.Text;
-    tipo_user: Schema.Attribute.Relation<
-      'manyToOne',
-      'api::tipo-user.tipo-user'
-    >;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -1143,9 +1083,7 @@ declare module '@strapi/strapi' {
       'admin::transfer-token-permission': AdminTransferTokenPermission;
       'admin::user': AdminUser;
       'api::consuta.consuta': ApiConsutaConsuta;
-      'api::tipo-user.tipo-user': ApiTipoUserTipoUser;
       'api::tipos-imposto.tipos-imposto': ApiTiposImpostoTiposImposto;
-      'api::usuario.usuario': ApiUsuarioUsuario;
       'plugin::content-releases.release': PluginContentReleasesRelease;
       'plugin::content-releases.release-action': PluginContentReleasesReleaseAction;
       'plugin::i18n.locale': PluginI18NLocale;

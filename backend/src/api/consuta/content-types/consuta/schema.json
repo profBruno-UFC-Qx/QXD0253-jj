@@ -20,8 +20,7 @@
     "usuario": {
       "type": "relation",
       "relation": "manyToOne",
-      "target": "api::usuario.usuario",
-      "inversedBy": "consutas"
+      "target": "plugin::users-permissions.user"
     },
     "tipos_imposto": {
       "type": "relation",
