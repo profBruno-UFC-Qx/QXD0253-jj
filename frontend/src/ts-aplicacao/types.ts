@@ -55,6 +55,7 @@ export type TipoImposto = {
 // O que o Strapi DEVOLVE: tipos_imposto e usuario vêm como objetos (quando populados).
 export type Consulta = {
   documentId: string;
+  createdAt?: string;
   salarioBruto: number;
   resultado_consulta: number;
   valorDependentes: number;

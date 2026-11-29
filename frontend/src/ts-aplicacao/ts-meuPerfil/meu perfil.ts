@@ -158,6 +158,8 @@ function configurarLogout(): void {
   btnSair?.addEventListener('click', () => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
+    localStorage.removeItem('tributo_facil_token');
+    localStorage.removeItem('tributo_facil_user');
     window.location.replace('/login.html');
   });
 }

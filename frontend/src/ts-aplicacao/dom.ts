@@ -35,3 +35,7 @@ export const acoesUsuarioLogado = document.getElementById('acoes-usuario-logado'
 export const btnSalvarExtrato = document.getElementById('btn-salvar-extrato',) as HTMLButtonElement | null;
 export const btnExportarPdf = document.getElementById('btn-exportar-pdf',) as HTMLButtonElement | null;
 export const feedbackExtrato = document.getElementById('feedback-extrato',) as HTMLParagraphElement | null;
+export const tbodyHistorico = document.getElementById('tbody-historico',) as HTMLTableSectionElement | null;
+export const historicoVazio = document.getElementById('historico-vazio',) as HTMLParagraphElement | null;
+export const feedbackHistorico = document.getElementById('feedback-historico',) as HTMLParagraphElement | null;
+export const tabelaHistoricoWrapper = document.getElementById('tabela-historico-wrapper',) as HTMLDivElement | null;

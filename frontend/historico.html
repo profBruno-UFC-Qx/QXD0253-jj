@@ -23,58 +23,30 @@
       </div>
 
       <section id="historico" aria-labelledby="titulo-historico">
-        <h2 id="titulo-historico">Cálculos Salvos</h2>
+        <div class="historico-cabecalho">
+          <h2 id="titulo-historico">Cálculos Salvos</h2>
+        </div>
 
-        <p id="historico-vazio" class="mensagem-vazia">
+        <p id="feedback-historico" class="feedback-historico" aria-live="polite" hidden></p>
+
+        <p id="historico-vazio" class="mensagem-vazia" hidden>
           Sem simulações salvas.
         </p>
 
-        <div class="tabela-wrapper">
+        <div id="tabela-historico-wrapper" class="tabela-wrapper">
           <table class="tabela-historico">
             <thead>
               <tr>
-                <th>Data</th>
-                <th>Salário Bruto</th>
-                <th>INSS</th>
-                <th>IRPF</th>
-                <th>Outros Descontos</th>
-                <th>Salário Líquido</th>
-                <th>Ações</th>
+                <th scope="col">Data</th>
+                <th scope="col">Salário Bruto</th>
+                <th scope="col">INSS</th>
+                <th scope="col">IRPF</th>
+                <th scope="col">Outros Descontos</th>
+                <th scope="col">Salário Líquido</th>
+                <th scope="col">Ações</th>
               </tr>
             </thead>
-            <tbody id="tbody-historico">
-              <tr>
-                <td>28/11/2026</td>
-                <td>R$ 4.000,00</td>
-                <td>R$ 378,82</td>
-                <td>R$ 157,74</td>
-                <td>R$ 0,00</td>
-                <td>R$ 3.463,44</td>
-                <td class="celula-acoes">
-                  <button
-                    type="button"
-                    class="btn-secondary btn-pdf"
-                    title="Exportar em PDF"
-                  >
-                    PDF
-                  </button>
-                  <button
-                    type="button"
-                    class="btn-excluir"
-                    aria-label="Apagar simulação do histórico"
-                    title="Apagar do histórico"
-                  >
-                    <img
-                      src="/icons/lixeira.svg"
-                      alt=""
-                      width="18"
-                      height="18"
-                      class="icone-acao"
-                    />
-                  </button>
-                </td>
-              </tr>
-            </tbody>
+            <tbody id="tbody-historico"></tbody>
           </table>
         </div>
       </section>

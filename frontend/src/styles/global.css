@@ -95,6 +95,15 @@
 .btn-link:hover {
   text-decoration: underline;
 }
-#btn-red{
+#btn-red,
+.btn-red {
   background-color: rgb(253, 5, 5);
+  color: var(--color-surface);
+  border-color: rgb(253, 5, 5);
+}
+
+#btn-red:hover,
+.btn-red:hover {
+  background-color: rgb(210, 4, 4);
+  border-color: rgb(210, 4, 4);
 }
