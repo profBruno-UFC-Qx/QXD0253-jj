@@ -1,1 +1,46 @@
-/* Estilos específicos da página de Login / Cadastro */
+.auth-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.auth-header h1 {
+  font-size: 22px;
+  margin-bottom: var(--space-1);
+}
+
+.auth-header p {
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.form-check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 14px;
+}
+
+.auth-form .btn-primary {
+  width: 100%;
+}
+
+.auth-alternar {
+  text-align: center;
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
