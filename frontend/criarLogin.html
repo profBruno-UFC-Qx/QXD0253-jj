@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tributo Fácil — Criar Conta</title>
+    <link rel="stylesheet" href="./src/styles/global.css" />
+    <link rel="stylesheet" href="./src/styles/components/header.css" />
+    <link rel="stylesheet" href="./src/styles/components/footer.css" />
+    <link rel="stylesheet" href="./src/styles/pages/login.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="app-header-inner">
+        <a href="/index.html" class="brand">Tributo Fácil</a>
+        <nav class="nav-links" aria-label="Navegação principal">
+          <a href="/index.html">Calculadora</a>
+          <a href="/historico.html">Histórico</a>
+          <a href="/perfil.html">Perfil</a>
+          <a href="/login.html" class="active" aria-current="page"> Entrar </a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container auth-container">
+      <section
+        id="secao-cadastro"
+        class="card auth-card"
+        aria-labelledby="titulo-cadastro"
+      >
+        <div class="auth-header">
+          <h1 id="titulo-cadastro">Criar Conta</h1>
+          <p>Salve suas simulações e exporte extratos em PDF.</p>
+        </div>
+
+        <p class="alert hidden" id="feedback" role="alert"></p>
+
+        <form id="form-cadastro" class="auth-form">
+          <div class="form-group">
+            <label for="cadastro-nome">Nome Completo</label>
+            <input
+              type="text"
+              id="cadastro-nome"
+              name="cadastro-nome"
+              autocomplete="name"
+              placeholder="Digite seu nome completo"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="cadastro-email">E-mail</label>
+            <input
+              type="email"
+              id="cadastro-email"
+              name="cadastro-email"
+              autocomplete="email"
+              placeholder="Digite seu e-mail"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="cadastro-senha">Senha</label>
+            <input
+              type="password"
+              id="cadastro-senha"
+              name="cadastro-senha"
+              autocomplete="new-password"
+              placeholder="Digite sua senha"
+              required
+            />
+          </div>
+
+          <button type="submit" class="btn-primary">Criar Conta</button>
+        </form>
+
+        <p class="auth-alternar">
+          Já tem uma conta?
+          <a href="/login.html" id="btn-alternar-login" class="btn-link">
+            Entrar
+          </a>
+        </p>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>Tributo Fácil — Calculadora de INSS, IRPF e Salário Líquido</p>
+    </footer>
+
+    <script
+      type="module"
+      src="/src/ts-aplicacao/ts-login/verificacaoCriarLogin.ts"
+    ></script>
+  </body>
+</html>

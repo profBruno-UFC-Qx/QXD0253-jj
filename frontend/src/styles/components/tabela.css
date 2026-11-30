@@ -1,0 +1,23 @@
+.tabela,
+.tabela-faixas {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  font-size: 14px;
+}
+
+.tabela th,
+.tabela td,
+.tabela-faixas th,
+.tabela-faixas td {
+  padding: var(--space-3);
+  text-align: left;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.tabela th,
+.tabela-faixas th {
+  background-color: var(--color-bg);
+  font-weight: 600;
+}

@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tributo Fácil — Painel do Administrador</title>
+    <link rel="stylesheet" href="./src/styles/global.css" />
+    <link rel="stylesheet" href="./src/styles/components/header.css" />
+    <link rel="stylesheet" href="./src/styles/components/footer.css" />
+    <link rel="stylesheet" href="./src/styles/components/tabela.css" />
+    <link rel="stylesheet" href="./src/styles/pages/admin.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="app-header-inner">
+        <a href="/index.html" class="brand">Tributo Fácil</a>
+        <nav class="nav-links" aria-label="Navegação principal">
+          <a href="/index.html">Calculadora</a>
+          <a href="/historico.html">Histórico</a>
+          <a href="/perfil.html">Perfil</a>
+          <a href="/admin.html" class="active" aria-current="page">Admin</a>
+          <a href="/login.html">Entrar</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="admin-topo">
+        <section class="intro">
+          <h1>Painel do Administrador</h1>
+          <p>
+            Consulte e atualize as faixas de alíquotas e deduções do INSS e do
+            IRPF conforme a legislação vigente.
+          </p>
+        </section>
+
+        <button type="button" id="btn-nova-faixa" class="btn-primary">
+          Nova Faixa
+        </button>
+      </div>
+
+      <div class="seletor-calculo">
+        <label for="filtro-imposto">Cálculo selecionado</label>
+        <select id="filtro-imposto" name="filtro-imposto">
+          <option value="INSS">INSS</option>
+          <option value="IRPF">Imposto de Renda (IRPF)</option>
+        </select>
+      </div>
+
+      <section
+        id="lista-faixas"
+        class="card admin-card"
+        aria-labelledby="titulo-faixas"
+      >
+        <h2 id="titulo-faixas">Faixas Cadastradas</h2>
+
+        <div class="tabela-wrapper">
+          <table class="tabela-admin">
+            <thead>
+              <tr>
+                <th>Imposto</th>
+                <th>Vigência</th>
+                <th>Faixa Salarial</th>
+                <th>Alíquota</th>
+                <th>Parcela a Deduzir</th>
+                <th>Status</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-faixas-admin">
+              <tr>
+                <td>INSS</td>
+                <td>2026</td>
+                <td>R$ 0,00 — R$ 1.518,00</td>
+                <td>7,5%</td>
+                <td>R$ 0,00</td>
+                <td>Ativo</td>
+                <td class="celula-acoes">
+                  <button type="button" class="btn-secondary btn-editar">
+                    Editar
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-excluir"
+                    aria-label="Excluir faixa"
+                    title="Excluir faixa"
+                  >
+                    <img
+                      src="/icons/lixeira.svg"
+                      alt=""
+                      width="18"
+                      height="18"
+                      class="icone-acao"
+                    />
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section
+        id="editor-faixa"
+        class="card admin-card"
+        aria-labelledby="titulo-editor-faixa"
+      >
+        <h2 id="titulo-editor-faixa">Cadastrar / Atualizar Faixa</h2>
+
+        <form id="form-faixa-imposto">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="tipo-imposto">Tipo de Imposto</label>
+              <select id="tipo-imposto" name="tipo-imposto" required>
+                <option value="INSS">INSS</option>
+                <option value="IRPF">IRPF</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="ano-vigencia">Ano de Vigência</label>
+              <input
+                type="number"
+                id="ano-vigencia"
+                name="ano-vigencia"
+                min="2000"
+                max="2100"
+                step="1"
+                placeholder="Ex: 2026"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="data-inicio">Data de Início</label>
+              <input type="date" id="data-inicio" name="data-inicio" required />
+            </div>
+
+            <div class="form-group">
+              <label for="data-fim">Data de Fim (opcional)</label>
+              <input type="date" id="data-fim" name="data-fim" />
+            </div>
+
+            <div class="form-group">
+              <label for="faixa-salarial-inicio">Faixa Inicial (R$)</label>
+              <input
+                type="number"
+                id="faixa-salarial-inicio"
+                name="faixa-salarial-inicio"
+                min="0"
+                step="0.01"
+                placeholder="Ex: 0.00"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="faixa-salarial-fim">Faixa Final (R$)</label>
+              <input
+                type="number"
+                id="faixa-salarial-fim"
+                name="faixa-salarial-fim"
+                min="0"
+                step="0.01"
+                placeholder="Ex: 1518.00"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="aliquota">Alíquota (%)</label>
+              <input
+                type="number"
+                id="aliquota"
+                name="aliquota"
+                min="0"
+                max="100"
+                step="0.01"
+                placeholder="Ex: 7.5"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="parcela-deduzir">Parcela a Deduzir (R$)</label>
+              <input
+                type="number"
+                id="parcela-deduzir"
+                name="parcela-deduzir"
+                min="0"
+                step="0.01"
+                value="0"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="form-check">
+            <input type="checkbox" id="faixa-ativa" name="ativo" checked />
+            <label for="faixa-ativa">Faixa ativa para cálculos</label>
+          </div>
+
+          <div class="form-acoes">
+            <button type="submit" id="btn-salvar-faixa" class="btn-primary">
+              Salvar Alterações
+            </button>
+            <button type="reset" id="btn-cancelar-edicao" class="btn-secondary">
+              Limpar
+            </button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>Tributo Fácil — Calculadora de INSS, IRPF e Salário Líquido</p>
+    </footer>
+
+    <script type="module" src="/src/pages/admin.ts"></script>
+  </body>
+</html>

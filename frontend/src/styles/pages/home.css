@@ -1,0 +1,136 @@
+.barra-superior {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+}
+
+.status-usuario {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.status-usuario.logado {
+  color: var(--color-primary);
+}
+
+.intro {
+  margin-bottom: var(--space-5);
+}
+
+.intro h1 {
+  font-size: 26px;
+  color: var(--color-primary);
+}
+
+.intro p {
+  color: var(--color-text-muted);
+}
+
+.seletor-calculo {
+  max-width: 320px;
+  margin-bottom: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.seletor-calculo select {
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+}
+
+.painel-calculadora {
+  display: grid;
+  gap: var(--space-5);
+}
+
+#calculadora,
+#extrato {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.grupo-deducoes {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.grupo-deducoes legend {
+  padding: 0 var(--space-2);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.resumo-valores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-3);
+}
+
+.resumo-item {
+  background-color: var(--color-bg);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.resumo-item span {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.resumo-item output {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.extrato-rodape {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.aviso-visitante {
+  font-size: 14px;
+  color: var(--color-primary);
+}
+
+.aviso-visitante[hidden],
+.extrato-acoes[hidden] {
+  display: none;
+}
+
+.extrato-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.feedback-extrato {
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 20px;
+}
+
+.feedback-extrato.sucesso {
+  color: #15803d;
+}
+
+.feedback-extrato.erro {
+  color: #b91c1c;
+}

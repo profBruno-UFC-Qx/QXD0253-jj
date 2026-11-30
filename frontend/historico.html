@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tributo Fácil — Histórico</title>
+  </head>
+  <body>
+    <header id="navbar"></header>
+
+    <main class="container">
+      <div class="historico-topo">
+        <section class="intro">
+          <h1>Histórico de Simulações</h1>
+          <p>
+            Consulte, exporte em PDF ou apague os cálculos salvos na sua conta.
+          </p>
+        </section>
+
+        <a href="/index.html" id="btn-nova-simulacao" class="btn-primary">
+          Nova Simulação
+        </a>
+      </div>
+
+      <section id="historico" aria-labelledby="titulo-historico">
+        <div class="historico-cabecalho">
+          <h2 id="titulo-historico">Cálculos Salvos</h2>
+        </div>
+
+        <p id="feedback-historico" class="feedback-historico" aria-live="polite" hidden></p>
+
+        <p id="historico-vazio" class="mensagem-vazia" hidden>
+          Sem simulações salvas.
+        </p>
+
+        <div id="tabela-historico-wrapper" class="tabela-wrapper">
+          <table class="tabela-historico">
+            <thead>
+              <tr>
+                <th scope="col">Data</th>
+                <th scope="col">Salário Bruto</th>
+                <th scope="col">INSS</th>
+                <th scope="col">IRPF</th>
+                <th scope="col">Outros Descontos</th>
+                <th scope="col">Salário Líquido</th>
+                <th scope="col">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-historico"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="/src/pages/historico.ts"></script>
+  </body>
+</html>
