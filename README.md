@@ -1004,11 +1004,141 @@ const ADMIN_PERMISSIONS = [
 * `SAFE_POPULATE` restringe o `populate` da relação `usuario` a `username` e `email`, evitando expor campos internos do usuário na resposta JSON.
 * Automatizar a criação da role `Administrador` e das permissões de `Public`, `Authenticated` e `Administrador` no `bootstrap` elimina configuração manual propensa a erro quando o projeto é clonado em outra máquina: o backend já sobe pronto para os três perfis previstos na proposta.
 
+### 13. Solicitação de acesso administrador compartilhada e padronização dos alertas
+
+*Commit `f40b4b3`. Trechos de `frontend/src/ts-aplicacao/solicitarAdmin.ts`, `frontend/src/pages/home.ts`, `frontend/src/ts-aplicacao/ts-consulta/atributosConsultas.ts`, `frontend/src/ts-aplicacao/ts-consulta/salvarHistorico.ts`, `frontend/index.html` e `frontend/perfil.html`.*
+
+O botão **"Solicitação para administrador"** já existia em `index.html` e `perfil.html`, mas ainda não tinha comportamento nem retorno visual. Este estágio cria um módulo dedicado reaproveitado pelas duas páginas, passa a buscar a `role` do usuário também na página inicial e unifica o padrão de alertas do extrato com o restante da aplicação.
+
+```typescript
+function chaveSolicitacao(user: UsuarioArmazenado): string {
+  const identificador = user.documentId ?? user.id ?? user.email ?? "padrao";
+  return `solicitacao_admin_${identificador}`;
+}
+
+function ehAdministrador(user: UsuarioArmazenado | null): boolean {
+  const roleType = user?.role?.type?.toLowerCase();
+  return roleType === "admin" || roleType === "administrador";
+}
+```
+
+```typescript
+export function atualizarBotaoSolicitarAdmin(): void {
+  const btn = document.getElementById(
+    "btn-solicitar-admin",
+  ) as HTMLButtonElement | null;
+  const feedback = document.getElementById("feedback-solicitar-admin");
+  if (!btn) return;
+
+  const token = localStorage.getItem("token");
+  const user = obterUsuarioAtual();
+
+  if (token && ehAdministrador(user)) {
+    btn.hidden = true;
+    feedback?.classList.add("hidden");
+    return;
+  }
+
+  btn.hidden = false;
+
+  if (
+    token &&
+    user &&
+    localStorage.getItem(chaveSolicitacao(user)) === "pendente"
+  ) {
+    btn.disabled = true;
+    btn.textContent = "Solicitação enviada";
+    exibirMensagem(
+      feedback,
+      "Sua solicitação de acesso administrador já foi enviada e aguarda aprovação.",
+      "info",
+    );
+  } else {
+    btn.disabled = false;
+  }
+}
+```
+
+```typescript
+  const resposta = await request<UsuarioLogado>("/users/me?populate=role", {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (resposta.success && resposta.status === 200) {
+    localStorage.setItem("user", JSON.stringify(resposta.data));
+    statusUsuario.textContent = `Usuário: ${resposta.data.username}`;
+    statusUsuario.classList.add("logado");
+    atualizarAcoesUsuarioLogado(true);
+    atualizarBotaoSolicitarAdmin();
+  }
+```
+
+```html
+      <p
+        id="feedback-solicitar-admin"
+        class="feedback-admin hidden"
+        role="status"
+        aria-live="polite"
+      ></p>
+```
+
+```html
+            <p
+              id="feedback-extrato"
+              class="alert hidden feedback-extrato"
+              role="alert"
+              aria-live="polite"
+            ></p>
+```
+
+```typescript
+export function mostrarFeedback(
+  mensagem: string,
+  tipo?: "sucesso" | "erro",
+): void {
+  if (!feedbackExtrato) return;
+
+  const texto = mensagem.trim();
+  feedbackExtrato.textContent = texto;
+
+  if (!texto) {
+    feedbackExtrato.className = "alert hidden feedback-extrato";
+    return;
+  }
+
+  const classeTipo =
+    tipo === "sucesso" ? "success" : tipo === "erro" ? "error" : "";
+
+  feedbackExtrato.className = classeTipo
+    ? `alert feedback-extrato ${classeTipo}`
+    : "alert feedback-extrato";
+}
+```
+
+```typescript
+import {
+  mostrarFeedback as mostrarFeedbackPadrao,
+  obterUsuarioLogado,
+  resolverTipoImpostoId,
+} from "./atributosConsultas";
+```
+
+**Por que essa decisão?**
+* `solicitarAdmin.ts` fica isolado de `dom.ts` e busca seus elementos sob demanda porque é importado por duas páginas diferentes (`index.html` e `perfil.html`). Assim, nenhuma página precisa carregar seletores da outra, e a regra de negócio do botão vive num único lugar.
+* A chave no `localStorage` inclui o identificador do usuário (`solicitacao_admin_<documentId|id|email>`). Se dois usuários diferentes entrarem no mesmo navegador, a solicitação pendente de uma conta não bloqueia o botão da outra.
+* `home.ts` passou a consultar `/users/me?populate=role` (como `meu perfil.ts` já fazia) e a chamar `atualizarBotaoSolicitarAdmin()` depois da resposta. Sem `populate=role`, a página inicial não saberia se o usuário logado já é administrador para ocultar o botão.
+* Os três perfis recebem respostas coerentes: o visitante vê um aviso orientando a entrar ou criar conta (`error`), o usuário padrão tem a solicitação persistida com botão desabilitado (`success` ao enviar e `info` nas visitas seguintes) e o administrador não vê o botão.
+* `#feedback-solicitar-admin` usa `role="status"` com `aria-live="polite"` (informativo e não intrusivo), enquanto `#feedback-extrato` adota o mesmo padrão `.alert` + `.hidden` + `role="alert"` já usado no login e no perfil.
+* Remover `mostrarFeedbackPadrao` duplicada de `salvarHistorico.ts` e importar `mostrarFeedback` de `atributosConsultas.ts` garante que salvar no histórico e calcular na calculadora sempre apliquem exatamente as mesmas classes CSS.
+
 ---
 
 ## 🛠️ Tecnologias Utilizadas
 
-* **HTML5:** estrutura MPA com seis páginas, validação nativa (`required`, `min`, `step`, `type="number"`, `type="email"`, `type="date"`), semântica (`<output>`, `<fieldset>`, `<legend>`, `<dl>`, `scope="col"`, `lang="pt-BR"`) e acessibilidade (`aria-live`, `role="alert"`, `aria-label`, `aria-current`).
+* **HTML5:** estrutura MPA com seis páginas, validação nativa (`required`, `min`, `step`, `type="number"`, `type="email"`, `type="date"`), semântica (`<output>`, `<fieldset>`, `<legend>`, `<dl>`, `scope="col"`, `lang="pt-BR"`) e acessibilidade (`aria-live`, `role="alert"`, `role="status"`, `aria-label`, `aria-current`).
 * **CSS3:** estilização pura sem frameworks, organizada em *design tokens* (`:root`), CSS Grid responsivo (`auto-fit`/`minmax`), Flexbox, números tabulares (`tabular-nums`) e suporte explícito ao atributo `[hidden]`.
 * **TypeScript 5:** modo estrito (`strict`, `noUnusedLocals`, `noUnusedParameters`), *discriminated unions* (`Result<T>`, `ResultadoVerificacao`), tipos genéricos para envelopes do Strapi e verificação via `tsc --noEmit`.
 * **Vite 6:** servidor de desenvolvimento rápido e build multi-página configurado via `rollupOptions.input`.
@@ -1069,7 +1199,8 @@ O repositório possui duas aplicações independentes, cada uma com seu `package
 
 ## 📖 Como usar este repositório para estudo
 
-* **Leia a evolução pelos diffs.** `git diff 1665851 d5b103b` mostra a extração da calculadora em módulos especializados (`atributosConsultas.ts`, `salvarHistorico.ts`). `git show 7cf2ba1` mostra a migração das faixas fixas no código para a tabela `FaixaImposto` no Strapi. `git show 67a3969` mostra o endurecimento de segurança do controller de consultas, e `git show dc53600` a automação da role `Administrador` no `bootstrap`.
+* **Leia a evolução pelos diffs.** `git diff 1665851 d5b103b` mostra a extração da calculadora em módulos especializados (`atributosConsultas.ts`, `salvarHistorico.ts`). `git show 7cf2ba1` mostra a migração das faixas fixas no código para a tabela `FaixaImposto` no Strapi. `git show 67a3969` mostra o endurecimento de segurança do controller de consultas, `git show dc53600` a automação da role `Administrador` no `bootstrap` e `git show f40b4b3` o módulo compartilhado de solicitação de administrador e a padronização dos alertas.
+* **Teste a solicitação de administrador nos três perfis.** Sem login, clique em **Solicitação para administrador** em `index.html` e observe o alerta pedindo autenticação. Depois faça login com um usuário padrão, clique novamente, confira a chave `solicitacao_admin_<id>` em *Application → Local Storage* e abra `perfil.html` para ver o estado pendente sincronizado entre páginas. Por fim, promova o usuário para o papel *Administrador* no painel do Strapi, recarregue `index.html` e veja o botão desaparecer após `GET /users/me?populate=role`.
 * **Compare o fluxo de Visitante vs. Usuário Logado na aba *Network* do DevTools.** Sem fazer login, abra `index.html` e realize um cálculo: veja que `GET /api/tipos-impostos` e `GET /api/faixa-impostos?populate=tipos_imposto` saem **sem** o cabeçalho `Authorization`. Depois faça login, salve no histórico e observe o `Authorization: Bearer <token>` no `POST /api/consutas`.
 * **Teste o isolamento de dados entre dois usuários.** Crie duas contas (usuário A e usuário B) em janelas/perfis diferentes. Salve uma consulta com o usuário A, copie o `documentId` na aba *Network* e tente consultá-lo ou deletá-lo (`GET` ou `DELETE /api/consutas/<documentId>`) usando o token do usuário B: observe o `403 Forbidden` retornado pelo controller em `backend/src/api/consuta/controllers/consuta.ts`.
 * **Inspecione `SAFE_POPULATE` na resposta da API.** Na aba *Network*, abra o JSON devolvido por `GET /api/consutas?populate=tipos_imposto` e verifique que o objeto `usuario` contém apenas `username` e `email`, sem vazar outros dados da conta.
@@ -1080,7 +1211,7 @@ O repositório possui duas aplicações independentes, cada uma com seu `package
 * **Remova o teste `if (result.success)`** em `listarConsultas.ts` ou `salvarHistorico.ts`, tente ler `result.data` direto e execute `npm run typecheck`. Leia o erro do compilador e entenda como a *discriminated union* `Result<T>` protege o código em tempo de compilação.
 * **Teste o arredondamento financeiro no console:** compare `Math.round(1.005 * 100) / 100` com `Math.round((1.005 + Number.EPSILON) * 100) / 100` e veja por que `impostoINSS.ts` e `impostoIPRF.ts` usam `Number.EPSILON`.
 * **Inspecione a geração de PDF sem bibliotecas.** Leia `frontend/src/ts-aplicacao/ts-consulta/pdf.ts`, observe como o `<iframe>` oculto é criado e removido no `afterprint`, e pense no que aconteceria se `escaparHtml` fosse removido ao renderizar um tipo de imposto contendo `<script>` ou `<img onerror=...>`.
-* **Explore a acessibilidade da interface.** Navegue pelos formulários usando apenas `Tab`/`Enter` e inspecione os elementos `#feedback-extrato` (`aria-live="polite"`), `#feedback` (`role="alert"`), `<output>`, `<dl>` e os botões de exclusão com `aria-label` no histórico.
+* **Explore a acessibilidade da interface.** Navegue pelos formulários usando apenas `Tab`/`Enter` e inspecione os elementos `#feedback-extrato` (`role="alert"`, `aria-live="polite"`), `#feedback-solicitar-admin` (`role="status"`, `aria-live="polite"`), `#feedback` (`role="alert"`), `<output>`, `<dl>` e os botões de exclusão com `aria-label` no histórico.
 
 ---
 Desenvolvido por **João Antonio Arrais Alcantara** e **João Victor Veríssimo Oliveira** para a disciplina de Fundamentos de Programação para Web (QXD0253 — UFC Quixadá).
