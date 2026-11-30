@@ -9,34 +9,45 @@ import {
   resultSalarioLiquido,
   tbodyFaixas,
   tipoCalculoSelect,
-} from '../dom';
-import { request } from '../api';
-import * as tipoImpostoService from '../services/tipoImpostoService';
-import type { StrapiLogin } from '../types';
+} from "../dom";
+import { request } from "../api";
+import * as tipoImpostoService from "../services/tipoImpostoService";
+import type { StrapiLogin } from "../types";
 import {
   formatarAliquota,
   formatarFaixaSalarial,
   formatarMoeda,
-} from './formatacao';
-import type { FaixaPdf } from './pdf';
+} from "./formatacao";
+import type { FaixaPdf } from "./pdf";
 
 export type FaixaTabela = FaixaPdf;
 
 export function lerNumero(input: HTMLInputElement | null): number {
-  if (!input || input.value.trim() === '') return 0;
+  if (!input || input.value.trim() === "") return 0;
   const valor = Number(input.value);
   return Number.isNaN(valor) || valor < 0 ? 0 : valor;
 }
 
 export function mostrarFeedback(
   mensagem: string,
-  tipo?: 'sucesso' | 'erro',
+  tipo?: "sucesso" | "erro",
 ): void {
   if (!feedbackExtrato) return;
-  feedbackExtrato.textContent = mensagem;
-  feedbackExtrato.className = tipo
-    ? `feedback-extrato ${tipo}`
-    : 'feedback-extrato';
+
+  const texto = mensagem.trim();
+  feedbackExtrato.textContent = texto;
+
+  if (!texto) {
+    feedbackExtrato.className = "alert hidden feedback-extrato";
+    return;
+  }
+
+  const classeTipo =
+    tipo === "sucesso" ? "success" : tipo === "erro" ? "error" : "";
+
+  feedbackExtrato.className = classeTipo
+    ? `alert feedback-extrato ${classeTipo}`
+    : "alert feedback-extrato";
 }
 
 export function atualizarAcoesUsuarioLogado(logado: boolean): void {
@@ -47,7 +58,7 @@ export function atualizarAcoesUsuarioLogado(logado: boolean): void {
     acoesUsuarioLogado.hidden = !logado;
   }
   if (!logado) {
-    mostrarFeedback('');
+    mostrarFeedback("");
   }
 }
 
@@ -57,35 +68,35 @@ export function renderizarTabelaFaixas(faixas: FaixaTabela[]): void {
   tbodyFaixas.replaceChildren();
 
   if (faixas.length === 0) {
-    const tr = document.createElement('tr');
-    const td = document.createElement('td');
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
     td.colSpan = 5;
     td.textContent =
-      'Preencha com seu salário bruto e clique em calcular para ver os detalhes.';
+      "Preencha com seu salário bruto e clique em calcular para ver os detalhes.";
     tr.appendChild(td);
     tbodyFaixas.appendChild(tr);
     return;
   }
 
   for (const faixa of faixas) {
-    const tr = document.createElement('tr');
+    const tr = document.createElement("tr");
 
-    const tdImposto = document.createElement('td');
+    const tdImposto = document.createElement("td");
     tdImposto.textContent = faixa.imposto;
 
-    const tdFaixa = document.createElement('td');
+    const tdFaixa = document.createElement("td");
     tdFaixa.textContent = formatarFaixaSalarial(
       faixa.faixaInicio,
       faixa.faixaFim,
     );
 
-    const tdAliquota = document.createElement('td');
+    const tdAliquota = document.createElement("td");
     tdAliquota.textContent = formatarAliquota(faixa.aliquota);
 
-    const tdParcela = document.createElement('td');
+    const tdParcela = document.createElement("td");
     tdParcela.textContent = formatarMoeda(faixa.parcelaDeduzir);
 
-    const tdValor = document.createElement('td');
+    const tdValor = document.createElement("td");
     tdValor.textContent = formatarMoeda(faixa.valorAplicado);
 
     tr.append(tdImposto, tdFaixa, tdAliquota, tdParcela, tdValor);
@@ -118,35 +129,37 @@ export function atualizarResumo(
 }
 
 export function obterTipoSelecionado(): { descricao: string; id: string } {
-  if (!tipoCalculoSelect) return { descricao: 'INSS', id: 'inss' };
+  if (!tipoCalculoSelect) return { descricao: "INSS", id: "inss" };
   const opcao = tipoCalculoSelect.options[tipoCalculoSelect.selectedIndex];
   return {
-    descricao: (opcao?.textContent ?? tipoCalculoSelect.value ?? 'INSS').trim(),
-    id: (opcao?.value ?? tipoCalculoSelect.value ?? 'inss').trim(),
+    descricao: (opcao?.textContent ?? tipoCalculoSelect.value ?? "INSS").trim(),
+    id: (opcao?.value ?? tipoCalculoSelect.value ?? "inss").trim(),
   };
 }
 
-export async function obterUsuarioLogado(): Promise<StrapiLogin['user'] | null> {
-  const userSalvo = localStorage.getItem('user');
+export async function obterUsuarioLogado(): Promise<
+  StrapiLogin["user"] | null
+> {
+  const userSalvo = localStorage.getItem("user");
   if (userSalvo) {
     try {
-      const user = JSON.parse(userSalvo) as StrapiLogin['user'];
+      const user = JSON.parse(userSalvo) as StrapiLogin["user"];
       if (user?.documentId || user?.id) return user;
     } catch {
-      localStorage.removeItem('user');
+      localStorage.removeItem("user");
     }
   }
 
-  const token = localStorage.getItem('token');
+  const token = localStorage.getItem("token");
   if (!token) return null;
 
-  const resposta = await request<StrapiLogin['user']>('/users/me', {
-    method: 'GET',
+  const resposta = await request<StrapiLogin["user"]>("/users/me", {
+    method: "GET",
     headers: { Authorization: `Bearer ${token}` },
   });
 
   if (resposta.success && resposta.status === 200) {
-    localStorage.setItem('user', JSON.stringify(resposta.data));
+    localStorage.setItem("user", JSON.stringify(resposta.data));
     return resposta.data;
   }
 
@@ -157,7 +170,7 @@ export async function resolverTipoImpostoId(
   idAtual: string,
   descricao: string,
 ): Promise<string> {
-  if (idAtual && idAtual !== 'inss' && idAtual !== 'irpf') {
+  if (idAtual && idAtual !== "inss" && idAtual !== "irpf") {
     return idAtual;
   }
 
@@ -166,14 +179,14 @@ export async function resolverTipoImpostoId(
 
   const alvo = descricao
     .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '');
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
 
   const encontrado = res.data.data.find((tipo) => {
     const desc = tipo.descricao
       .toLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '');
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
     return desc === alvo || desc.includes(alvo) || alvo.includes(desc);
   });
 

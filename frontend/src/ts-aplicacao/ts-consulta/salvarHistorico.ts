@@ -1,9 +1,10 @@
-import { btnSalvarExtrato, feedbackExtrato } from '../dom';
-import * as consultaService from '../services/consultaService';
+import { btnSalvarExtrato } from "../dom";
+import * as consultaService from "../services/consultaService";
 import {
+  mostrarFeedback as mostrarFeedbackPadrao,
   obterUsuarioLogado,
   resolverTipoImpostoId,
-} from './atributosConsultas';
+} from "./atributosConsultas";
 
 export interface DadosHistoricoConsulta {
   tipoSelecionado: string;
@@ -15,30 +16,19 @@ export interface DadosHistoricoConsulta {
   salarioLiquido: number;
 }
 
-type MostrarFeedbackFn = (mensagem: string, tipo?: 'sucesso' | 'erro') => void;
-
-function mostrarFeedbackPadrao(
-  mensagem: string,
-  tipo?: 'sucesso' | 'erro',
-): void {
-  if (!feedbackExtrato) return;
-  feedbackExtrato.textContent = mensagem;
-  feedbackExtrato.className = tipo
-    ? `feedback-extrato ${tipo}`
-    : 'feedback-extrato';
-}
+type MostrarFeedbackFn = (mensagem: string, tipo?: "sucesso" | "erro") => void;
 
 export async function salvarCalculoNoHistorico(
   calculo: DadosHistoricoConsulta,
   mostrarFeedback: MostrarFeedbackFn = mostrarFeedbackPadrao,
 ): Promise<boolean> {
-  mostrarFeedback('Salvando no histórico...');
+  mostrarFeedback("Salvando no histórico...");
 
   const usuario = await obterUsuarioLogado();
   if (!usuario) {
     mostrarFeedback(
-      'Sessão inválida. Faça login novamente para salvar no histórico.',
-      'erro',
+      "Sessão inválida. Faça login novamente para salvar no histórico.",
+      "erro",
     );
     return false;
   }
@@ -59,16 +49,13 @@ export async function salvarCalculoNoHistorico(
   });
 
   if (resultado.success) {
-    mostrarFeedback(
-      'Cálculo adicionado ao histórico com sucesso!',
-      'sucesso',
-    );
+    mostrarFeedback("Cálculo adicionado ao histórico com sucesso!", "sucesso");
     return true;
   }
 
   mostrarFeedback(
     `Erro ao adicionar ao histórico: ${resultado.error.message}`,
-    'erro',
+    "erro",
   );
   return false;
 }
@@ -80,17 +67,17 @@ export function setupSalvarHistorico(
   if (!btnSalvarExtrato) return;
 
   const botaoSalvar = btnSalvarExtrato;
-  botaoSalvar.addEventListener('click', async () => {
-    if (!localStorage.getItem('token')) {
-      mostrarFeedback('Faça login para adicionar ao histórico.', 'erro');
+  botaoSalvar.addEventListener("click", async () => {
+    if (!localStorage.getItem("token")) {
+      mostrarFeedback("Faça login para adicionar ao histórico.", "erro");
       return;
     }
 
     const calculo = obterCalculo();
     if (!calculo) {
       mostrarFeedback(
-        'Realize um cálculo antes de adicionar ao histórico.',
-        'erro',
+        "Realize um cálculo antes de adicionar ao histórico.",
+        "erro",
       );
       return;
     }

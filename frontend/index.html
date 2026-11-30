@@ -17,6 +17,12 @@
           Solicitação para administrador
         </button>
       </div>
+      <p
+        id="feedback-solicitar-admin"
+        class="feedback-admin hidden"
+        role="status"
+        aria-live="polite"
+      ></p>
 
       <section class="intro">
         <h1>Tributo Fácil</h1>
@@ -25,8 +31,11 @@
 
       <div class="seletor-calculo">
         <label for="tipo-calculo">Selecione o cálculo</label>
-        <select id="tipo-calculo" name="tipo-calculo" form="form-calculadora">
-        </select>
+        <select
+          id="tipo-calculo"
+          name="tipo-calculo"
+          form="form-calculadora"
+        ></select>
       </div>
 
       <div class="painel-calculadora">
@@ -105,7 +114,9 @@
 
             <div class="form-acoes">
               <button type="submit" class="btn-primary">Calcular</button>
-              <button type="reset" id="btn-red" class="btn-secondary">Limpar</button>
+              <button type="reset" id="btn-red" class="btn-secondary">
+                Limpar
+              </button>
             </div>
           </form>
         </section>
@@ -180,7 +191,12 @@
               </button>
             </div>
 
-            <p id="feedback-extrato" class="feedback-extrato" aria-live="polite"></p>
+            <p
+              id="feedback-extrato"
+              class="alert hidden feedback-extrato"
+              role="alert"
+              aria-live="polite"
+            ></p>
           </div>
         </section>
       </div>

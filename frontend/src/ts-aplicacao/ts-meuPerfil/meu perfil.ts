@@ -1,4 +1,4 @@
-import { request } from '../api';
+import { request } from "../api";
 import {
   btnAlterarSenha,
   btnSair,
@@ -10,10 +10,14 @@ import {
   perfilTipoUsuario,
   perfilUsuario,
   senhaAtualInput,
-} from '../dom';
-import type { StrapiLogin } from '../types';
+} from "../dom";
+import {
+  atualizarBotaoSolicitarAdmin,
+  configurarSolicitarAdmin,
+} from "../solicitarAdmin";
+import type { StrapiLogin } from "../types";
 
-type UsuarioPerfil = StrapiLogin['user'] & {
+type UsuarioPerfil = StrapiLogin["user"] & {
   role?: {
     id: number;
     name: string;
@@ -25,12 +29,12 @@ function formatarTipoConta(user: UsuarioPerfil): string {
   const roleType = user.role?.type?.toLowerCase();
   const roleName = user.role?.name;
 
-  if (roleType === 'admin' || roleType === 'administrador') {
-    return 'Administrador';
+  if (roleType === "admin" || roleType === "administrador") {
+    return "Administrador";
   }
 
-  if (roleType === 'authenticated' || !roleName) {
-    return 'Usuário Padrão';
+  if (roleType === "authenticated" || !roleName) {
+    return "Usuário Padrão";
   }
 
   return roleName;
@@ -38,50 +42,52 @@ function formatarTipoConta(user: UsuarioPerfil): string {
 
 function preencherDadosPerfil(user: UsuarioPerfil): void {
   if (perfilUsuario) {
-    perfilUsuario.textContent = user.username || '-';
+    perfilUsuario.textContent = user.username || "-";
   }
 
   if (perfilEmail) {
-    perfilEmail.textContent = user.email || '-';
+    perfilEmail.textContent = user.email || "-";
   }
 
   if (perfilTipoUsuario) {
     perfilTipoUsuario.textContent = formatarTipoConta(user);
   }
+
+  atualizarBotaoSolicitarAdmin();
 }
 
-function mostrarFeedback(mensagem: string, tipo: 'error' | 'success'): void {
+function mostrarFeedback(mensagem: string, tipo: "error" | "success"): void {
   if (!feedbackPerfil) return;
 
   feedbackPerfil.textContent = mensagem;
-  feedbackPerfil.classList.remove('hidden', 'error', 'success');
+  feedbackPerfil.classList.remove("hidden", "error", "success");
   feedbackPerfil.classList.add(tipo);
 }
 
 async function carregarPerfil(token: string): Promise<void> {
-  const userSalvo = localStorage.getItem('user');
+  const userSalvo = localStorage.getItem("user");
   if (userSalvo) {
     try {
       preencherDadosPerfil(JSON.parse(userSalvo) as UsuarioPerfil);
     } catch {
-      localStorage.removeItem('user');
+      localStorage.removeItem("user");
     }
   }
 
-  const resposta = await request<UsuarioPerfil>('/users/me?populate=role', {
-    method: 'GET',
+  const resposta = await request<UsuarioPerfil>("/users/me?populate=role", {
+    method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,
     },
   });
 
   if (resposta.success && resposta.status === 200) {
-    localStorage.setItem('user', JSON.stringify(resposta.data));
+    localStorage.setItem("user", JSON.stringify(resposta.data));
     preencherDadosPerfil(resposta.data);
   } else if (!resposta.success && resposta.error.status === 401) {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    window.location.replace('/login.html');
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    window.location.replace("/login.html");
   }
 }
 
@@ -96,7 +102,7 @@ function configurarAlterarSenha(token: string): void {
     return;
   }
 
-  form.addEventListener('submit', async (e) => {
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
 
     const currentPassword = senhaAtualEl.value;
@@ -108,21 +114,21 @@ function configurarAlterarSenha(token: string): void {
       password.trim().length === 0 ||
       passwordConfirmation.trim().length === 0
     ) {
-      mostrarFeedback('Preencha todos os campos de senha.', 'error');
+      mostrarFeedback("Preencha todos os campos de senha.", "error");
       return;
     }
 
     if (password !== passwordConfirmation) {
-      mostrarFeedback('A nova senha e a confirmação não coincidem.', 'error');
+      mostrarFeedback("A nova senha e a confirmação não coincidem.", "error");
       return;
     }
 
     btn.disabled = true;
 
-    const resposta = await request<StrapiLogin>('/auth/change-password', {
-      method: 'POST',
+    const resposta = await request<StrapiLogin>("/auth/change-password", {
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify({
@@ -134,19 +140,19 @@ function configurarAlterarSenha(token: string): void {
 
     if (resposta.success && resposta.status === 200) {
       if (resposta.data?.jwt) {
-        localStorage.setItem('token', resposta.data.jwt);
+        localStorage.setItem("token", resposta.data.jwt);
       }
       form.reset();
-      mostrarFeedback('Senha alterada com sucesso!', 'success');
+      mostrarFeedback("Senha alterada com sucesso!", "success");
     } else if (!resposta.success && resposta.error.status === 401) {
-      localStorage.removeItem('token');
-      localStorage.removeItem('user');
-      window.location.replace('/login.html');
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      window.location.replace("/login.html");
       return;
     } else if (!resposta.success) {
       mostrarFeedback(
         `Erro ao alterar senha: senha anterior incorreta`,
-        'error',
+        "error",
       );
     }
 
@@ -155,22 +161,23 @@ function configurarAlterarSenha(token: string): void {
 }
 
 function configurarLogout(): void {
-  btnSair?.addEventListener('click', () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    localStorage.removeItem('tributo_facil_token');
-    localStorage.removeItem('tributo_facil_user');
-    window.location.replace('/login.html');
+  btnSair?.addEventListener("click", () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    localStorage.removeItem("tributo_facil_token");
+    localStorage.removeItem("tributo_facil_user");
+    window.location.replace("/login.html");
   });
 }
 
 // Guard de acesso: sem token, não pode acessar a página de perfil.
-const token = localStorage.getItem('token');
+const token = localStorage.getItem("token");
 
 if (!token) {
-  window.location.replace('/login.html');
+  window.location.replace("/login.html");
 } else {
   configurarLogout();
+  configurarSolicitarAdmin();
   void carregarPerfil(token);
   configurarAlterarSenha(token);
 }
