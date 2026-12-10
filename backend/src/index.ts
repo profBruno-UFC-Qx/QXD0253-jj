@@ -130,6 +130,62 @@ async function garantirRoleAdmin(strapi: Core.Strapi): Promise<void> {
   await garantirPermissoes(strapi, "administrador", ADMIN_PERMISSIONS);
 }
 
+const ADMIN_PADRAO = {
+  username: "admin",
+  email: "admin@admin",
+  password: "adminadmin",
+};
+
+async function garantirUsuarioAdmin(strapi: Core.Strapi): Promise<void> {
+  const adminRole = await strapi
+    .query("plugin::users-permissions.role")
+    .findOne({ where: { type: "administrador" } });
+
+  if (!adminRole) return;
+
+  const existente = await strapi
+    .query("plugin::users-permissions.user")
+    .findOne({
+      where: {
+        $or: [
+          { email: ADMIN_PADRAO.email },
+          { username: ADMIN_PADRAO.username },
+        ],
+      },
+      populate: ["role"],
+    });
+
+  if (!existente) {
+    const userService = strapi.plugin("users-permissions").service("user");
+    const dados = await userService.ensureHashedPasswords({
+      username: ADMIN_PADRAO.username,
+      email: ADMIN_PADRAO.email,
+      password: ADMIN_PADRAO.password,
+      provider: "local",
+      confirmed: true,
+      blocked: false,
+      role: adminRole.id,
+      publishedAt: new Date(),
+    });
+
+    await strapi.query("plugin::users-permissions.user").create({
+      data: dados,
+    });
+    return;
+  }
+
+  if (existente.role?.id !== adminRole.id || !existente.confirmed || existente.blocked) {
+    await strapi.query("plugin::users-permissions.user").update({
+      where: { id: existente.id },
+      data: {
+        role: adminRole.id,
+        confirmed: true,
+        blocked: false,
+      },
+    });
+  }
+}
+
 async function seedFaixasImposto(strapi: Core.Strapi): Promise<void> {
   const faixaUid = "api::faixa-imposto.faixa-imposto" as never;
   const existentes = await strapi.documents(faixaUid).findMany({
@@ -208,6 +264,7 @@ export default {
     );
     await garantirPermissoes(strapi, "public", PUBLIC_PERMISSIONS);
     await garantirRoleAdmin(strapi);
+    await garantirUsuarioAdmin(strapi);
     await seedFaixasImposto(strapi);
   },
 };
