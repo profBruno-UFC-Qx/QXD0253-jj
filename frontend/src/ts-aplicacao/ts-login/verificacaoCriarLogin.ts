@@ -80,10 +80,10 @@ formCadastro.addEventListener('submit', async (e) => {
     if (resposta.success && resposta.status === 200) {
       window.location.replace('/login.html');
     } else if (!resposta.success) {
-      mostrarErro(`Erro ao criar conta: ${resposta.error.message}`);
+      mostrarErro(`Erro ao criar conta: tente novamente mais tarde`);
     } else {
       mostrarErro(
-        `Resposta inesperada do servidor (status ${resposta.status}).`,
+        `Resposta inesperada do servidor, tente novamente mais tarde).`,
       );
     }
   }

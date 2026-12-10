@@ -17,15 +17,22 @@ export type Failure = {
   
 }
 
+export type StrapiRole = {
+  id: number;
+  name: string;
+  type: string;
+};
+
 export type StrapiLogin = {
-  jwt: string,
+  jwt: string;
   user: {
-    id: number,
-    documentId: string,
-    username: string,
-    email: string
-  }
-} 
+    id: number;
+    documentId: string;
+    username: string;
+    email: string;
+    role?: StrapiRole;
+  };
+}; 
 
 export type Result<T> = Success<T> | Failure
 
