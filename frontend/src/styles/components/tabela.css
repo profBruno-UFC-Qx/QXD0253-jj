@@ -1,5 +1,6 @@
 .tabela,
-.tabela-faixas {
+.tabela-faixas,
+.tabela-admin {
   width: 100%;
   border-collapse: collapse;
   background-color: var(--color-surface);
@@ -10,14 +11,35 @@
 .tabela th,
 .tabela td,
 .tabela-faixas th,
-.tabela-faixas td {
+.tabela-faixas td,
+.tabela-admin th,
+.tabela-admin td {
   padding: var(--space-3);
   text-align: left;
+  vertical-align: middle;
   border-bottom: 1px solid var(--color-border);
 }
 
 .tabela th,
-.tabela-faixas th {
+.tabela-faixas th,
+.tabela-admin th {
   background-color: var(--color-bg);
   font-weight: 600;
+}
+
+.faixa-salarial-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  white-space: nowrap;
+  line-height: 1.35;
+}
+
+.faixa-salarial-inicio {
+  font-weight: 500;
+}
+
+.faixa-salarial-fim {
+  color: var(--color-text-muted);
+  font-size: 13px;
 }

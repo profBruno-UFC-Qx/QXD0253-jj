@@ -19,3 +19,23 @@ export function formatarFaixaSalarial(
   }
   return `${formatarMoeda(inicio)} — ${formatarMoeda(fim)}`;
 }
+
+export function criarElementoFaixaSalarial(
+  inicio: number,
+  fim: number | null,
+): HTMLDivElement {
+  const container = document.createElement('div');
+  container.className = 'faixa-salarial-stack';
+
+  const linhaInicio = document.createElement('span');
+  linhaInicio.className = 'faixa-salarial-inicio';
+  linhaInicio.textContent = `De ${formatarMoeda(inicio)}`;
+
+  const linhaFim = document.createElement('span');
+  linhaFim.className = 'faixa-salarial-fim';
+  linhaFim.textContent =
+    fim === null ? 'Em diante' : `Até ${formatarMoeda(fim)}`;
+
+  container.append(linhaInicio, linhaFim);
+  return container;
+}

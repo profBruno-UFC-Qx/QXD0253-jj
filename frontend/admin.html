@@ -22,18 +22,11 @@
             IRPF conforme a legislação vigente.
           </p>
         </section>
-
-        <button type="button" id="btn-nova-faixa" class="btn-primary">
-          Nova Faixa
-        </button>
       </div>
 
       <div class="seletor-calculo">
         <label for="filtro-imposto">Cálculo selecionado</label>
-        <select id="filtro-imposto" name="filtro-imposto">
-          <option value="INSS">INSS</option>
-          <option value="IRPF">Imposto de Renda (IRPF)</option>
-        </select>
+        <select id="filtro-imposto" name="filtro-imposto"></select>
       </div>
 
       <section
@@ -56,35 +49,7 @@
                 <th>Ações</th>
               </tr>
             </thead>
-            <tbody id="tbody-faixas-admin">
-              <tr>
-                <td>INSS</td>
-                <td>2026</td>
-                <td>R$ 0,00 — R$ 1.518,00</td>
-                <td>7,5%</td>
-                <td>R$ 0,00</td>
-                <td>Ativo</td>
-                <td class="celula-acoes">
-                  <button type="button" class="btn-secondary btn-editar">
-                    Editar
-                  </button>
-                  <button
-                    type="button"
-                    class="btn-excluir"
-                    aria-label="Excluir faixa"
-                    title="Excluir faixa"
-                  >
-                    <img
-                      src="/icons/lixeira.svg"
-                      alt=""
-                      width="18"
-                      height="18"
-                      class="icone-acao"
-                    />
-                  </button>
-                </td>
-              </tr>
-            </tbody>
+            <tbody id="tbody-faixas-admin"></tbody>
           </table>
         </div>
       </section>
@@ -95,6 +60,13 @@
         aria-labelledby="titulo-editor-faixa"
       >
         <h2 id="titulo-editor-faixa">Cadastrar / Atualizar Faixa</h2>
+
+        <p
+          id="feedback-admin"
+          class="feedback-admin hidden"
+          role="status"
+          aria-live="polite"
+        ></p>
 
         <form id="form-faixa-imposto">
           <div class="form-grid">

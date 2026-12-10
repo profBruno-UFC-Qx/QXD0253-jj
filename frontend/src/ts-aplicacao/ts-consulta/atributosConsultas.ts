@@ -14,8 +14,8 @@ import { request } from "../api";
 import * as tipoImpostoService from "../services/tipoImpostoService";
 import type { StrapiLogin } from "../types";
 import {
+  criarElementoFaixaSalarial,
   formatarAliquota,
-  formatarFaixaSalarial,
   formatarMoeda,
 } from "./formatacao";
 import type { FaixaPdf } from "./pdf";
@@ -85,9 +85,8 @@ export function renderizarTabelaFaixas(faixas: FaixaTabela[]): void {
     tdImposto.textContent = faixa.imposto;
 
     const tdFaixa = document.createElement("td");
-    tdFaixa.textContent = formatarFaixaSalarial(
-      faixa.faixaInicio,
-      faixa.faixaFim,
+    tdFaixa.appendChild(
+      criarElementoFaixaSalarial(faixa.faixaInicio, faixa.faixaFim),
     );
 
     const tdAliquota = document.createElement("td");
