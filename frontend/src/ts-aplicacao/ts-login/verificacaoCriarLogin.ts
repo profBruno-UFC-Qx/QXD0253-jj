@@ -1,3 +1,4 @@
+import { renderNavbar } from '../../components/navbar';
 import { request } from '../api';
 import {
   emailInput,
@@ -56,6 +57,8 @@ function mostrarErro(mensagem: string): void {
   feedbackAlert.classList.add('error');
 }
 
+renderNavbar();
+
 formCadastro.addEventListener('submit', async (e) => {
   e.preventDefault();
 
@@ -80,10 +83,10 @@ formCadastro.addEventListener('submit', async (e) => {
     if (resposta.success && resposta.status === 200) {
       window.location.replace('/login.html');
     } else if (!resposta.success) {
-      mostrarErro(`Erro ao criar conta: ${resposta.error.message}`);
+      mostrarErro(`Erro ao criar conta: tente novamente mais tarde`);
     } else {
       mostrarErro(
-        `Resposta inesperada do servidor (status ${resposta.status}).`,
+        `Resposta inesperada do servidor, tente novamente mais tarde).`,
       );
     }
   }

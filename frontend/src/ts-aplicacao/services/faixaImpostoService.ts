@@ -13,6 +13,17 @@ export async function getAll(): Promise<
   return api.getAll<FaixaImposto>('/faixa-impostos?populate=tipos_imposto');
 }
 
+export async function getByTipoImposto(
+  tipoDocumentId: string,
+): Promise<Result<StrapiCollectionResponse<FaixaImposto>>> {
+  const query = new URLSearchParams({
+    populate: 'tipos_imposto',
+    'filters[tipos_imposto][documentId][$eq]': tipoDocumentId,
+    'sort[0]': 'faixaInicio:asc',
+  });
+  return api.getAll<FaixaImposto>(`/faixa-impostos?${query.toString()}`);
+}
+
 export async function create(
   data: FaixaImpostoInput,
 ): Promise<Result<StrapiSingleResponse<FaixaImposto>>> {
@@ -24,9 +35,9 @@ export async function create(
 
 export async function update(
   documentId: string,
-  data: FaixaImpostoInput,
+  data: Partial<FaixaImpostoInput>,
 ): Promise<Result<StrapiSingleResponse<FaixaImposto>>> {
-  return api.update<FaixaImpostoInput, FaixaImposto>(
+  return api.update<Partial<FaixaImpostoInput>, FaixaImposto>(
     `/faixa-impostos/${documentId}?populate=tipos_imposto`,
     data,
   );

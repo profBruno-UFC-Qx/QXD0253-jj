@@ -1,3 +1,4 @@
+import { renderNavbar } from "../../components/navbar";
 import { request } from "../api";
 import {
   btnAlterarSenha,
@@ -83,6 +84,7 @@ async function carregarPerfil(token: string): Promise<void> {
 
   if (resposta.success && resposta.status === 200) {
     localStorage.setItem("user", JSON.stringify(resposta.data));
+    renderNavbar();
     preencherDadosPerfil(resposta.data);
   } else if (!resposta.success && resposta.error.status === 401) {
     localStorage.removeItem("token");
