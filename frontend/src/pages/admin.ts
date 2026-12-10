@@ -8,6 +8,7 @@ import * as tipoImpostoService from '../ts-aplicacao/services/tipoImpostoService
 import {
   criarElementoFaixaSalarial,
   formatarAliquota,
+  formatarFaixaSalarial,
   formatarMoeda,
 } from '../ts-aplicacao/ts-consulta/formatacao';
 import type {
@@ -39,6 +40,23 @@ function mostrarFeedbackAdmin(
   tipo?: 'success' | 'error',
 ): void {
   const el = document.getElementById('feedback-admin');
+  if (!el) return;
+
+  if (!mensagem) {
+    el.textContent = '';
+    el.className = 'feedback-admin hidden';
+    return;
+  }
+
+  el.textContent = mensagem;
+  el.className = `feedback-admin ${tipo ?? 'success'}`;
+}
+
+function mostrarFeedbackLista(
+  mensagem: string,
+  tipo?: 'success' | 'error',
+): void {
+  const el = document.getElementById('feedback-lista-faixas');
   if (!el) return;
 
   if (!mensagem) {
@@ -157,7 +175,47 @@ function renderizarMensagemTabela(
   tbody.replaceChildren(tr);
 }
 
-function criarLinhaFaixa(faixa: FaixaImposto): HTMLTableRowElement {
+async function excluirFaixa(
+  faixa: FaixaImposto,
+  btnExcluir: HTMLButtonElement,
+  tipoDocumentId: string,
+): Promise<void> {
+  const descricaoFaixa = formatarFaixaSalarial(
+    Number(faixa.faixaInicio),
+    faixa.faixaFim === null ? null : Number(faixa.faixaFim),
+  );
+  const aliquotaTexto = formatarAliquota(normalizarAliquota(faixa.aliquota));
+
+  const confirmou = window.confirm(
+    `Deseja excluir a faixa "${descricaoFaixa}" (${aliquotaTexto})?`,
+  );
+  if (!confirmou) return;
+
+  mostrarFeedbackLista('');
+  btnExcluir.disabled = true;
+
+  const resposta = await faixaImpostoService.remove(faixa.documentId);
+  if (!resposta.success) {
+    btnExcluir.disabled = false;
+    mostrarFeedbackLista(
+      `Erro ao excluir faixa: ${resposta.error.message}`,
+      'error',
+    );
+    return;
+  }
+
+  if (faixaEmEdicao?.documentId === faixa.documentId) {
+    obterCamposFormulario().form?.reset();
+  }
+
+  mostrarFeedbackLista('Faixa excluída com sucesso!', 'success');
+  await carregarFaixasPorTipo(tipoDocumentId);
+}
+
+function criarLinhaFaixa(
+  faixa: FaixaImposto,
+  tipoDocumentId: string,
+): HTMLTableRowElement {
   const tr = document.createElement('tr');
 
   const tdImposto = document.createElement('td');
@@ -201,6 +259,9 @@ function criarLinhaFaixa(faixa: FaixaImposto): HTMLTableRowElement {
   btnExcluir.dataset.documentId = faixa.documentId;
   btnExcluir.setAttribute('aria-label', 'Excluir faixa');
   btnExcluir.title = 'Excluir faixa';
+  btnExcluir.addEventListener('click', () => {
+    void excluirFaixa(faixa, btnExcluir, tipoDocumentId);
+  });
 
   const iconeLixeira = document.createElement('img');
   iconeLixeira.src = '/icons/lixeira.svg';
@@ -258,7 +319,7 @@ async function carregarFaixasPorTipo(tipoDocumentId: string): Promise<void> {
     return;
   }
 
-  const linhas = faixas.map((faixa) => criarLinhaFaixa(faixa));
+  const linhas = faixas.map((faixa) => criarLinhaFaixa(faixa, tipoDocumentId));
   tbody.replaceChildren(...linhas);
 }
 
@@ -393,6 +454,7 @@ async function inicializarPainelAdmin(): Promise<void> {
   configurarFormularioFaixa(filtroSelect);
 
   filtroSelect.addEventListener('change', () => {
+    mostrarFeedbackLista('');
     if (faixaEmEdicao) {
       obterCamposFormulario().form?.reset();
     }
