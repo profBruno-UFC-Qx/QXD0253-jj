@@ -53,6 +53,7 @@ async function atualizarUsuarioHeader(): Promise<void> {
     localStorage.setItem("user", JSON.stringify(resposta.data));
     statusUsuario.textContent = `Usuário: ${resposta.data.username}`;
     statusUsuario.classList.add("logado");
+    renderNavbar();
     atualizarAcoesUsuarioLogado(true);
     atualizarBotaoSolicitarAdmin();
   } else if (!resposta.success && resposta.error.status === 401) {
@@ -60,6 +61,7 @@ async function atualizarUsuarioHeader(): Promise<void> {
     localStorage.removeItem("user");
     statusUsuario.textContent = "Usuário: Visitante (não logado)";
     statusUsuario.classList.remove("logado");
+    renderNavbar();
     atualizarAcoesUsuarioLogado(false);
     atualizarBotaoSolicitarAdmin();
   }

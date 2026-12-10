@@ -1,3 +1,4 @@
+import { renderNavbar } from '../../components/navbar';
 import { request } from '../api';
 import {
   btnEntrar,
@@ -15,6 +16,8 @@ function mostrarErro(mensagem: string): void {
   feedbackAlert.classList.remove('hidden', 'success');
   feedbackAlert.classList.add('error');
 }
+
+renderNavbar();
 
 formLogin.addEventListener('submit', async (e) => {
   e.preventDefault();

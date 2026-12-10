@@ -1,11 +1,43 @@
 import "../styles/components/header.css";
 import { getUsuarioAtual } from "../utils/storage";
 
+type UsuarioNavbar = {
+  tipo_usuario?: string;
+  role?: {
+    type?: string;
+    name?: string;
+  };
+};
+
+function obterUsuarioNavbar(): UsuarioNavbar | null {
+  const raw = localStorage.getItem("user");
+  if (raw) {
+    try {
+      return JSON.parse(raw) as UsuarioNavbar;
+    } catch {
+      localStorage.removeItem("user");
+    }
+  }
+
+  return getUsuarioAtual();
+}
+
+function ehAdministrador(usuario: UsuarioNavbar | null): boolean {
+  const roleType = usuario?.role?.type?.toLowerCase();
+  const tipoUsuario = usuario?.tipo_usuario?.toLowerCase();
+  return (
+    roleType === "administrador" ||
+    roleType === "admin" ||
+    tipoUsuario === "administrador" ||
+    tipoUsuario === "admin"
+  );
+}
+
 export function renderNavbar(containerId = "navbar"): void {
   const container = document.getElementById(containerId);
   if (!container) return;
 
-  const usuario = getUsuarioAtual();
+  const usuario = obterUsuarioNavbar();
   const token = localStorage.getItem("token");
 
   const links: Array<{ href: string; label: string }> = [
@@ -18,7 +50,7 @@ export function renderNavbar(containerId = "navbar"): void {
       { href: "/perfil.html", label: "Perfil" },
     );
 
-    if (usuario?.tipo_usuario === "administrador") {
+    if (ehAdministrador(usuario)) {
       links.push({ href: "/admin.html", label: "Admin" });
     }
   } else {
@@ -48,7 +80,8 @@ export function renderNavbar(containerId = "navbar"): void {
     a.textContent = link.label;
     if (
       currentPath === link.href ||
-      (currentPath === "/" && link.href === "/index.html")
+      (currentPath === "/" && link.href === "/index.html") ||
+      (currentPath === "/criarLogin.html" && link.href === "/login.html")
     ) {
       a.className = "active";
       a.setAttribute("aria-current", "page");
